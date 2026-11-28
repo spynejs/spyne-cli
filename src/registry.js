@@ -68,7 +68,7 @@ export const commands = [
       material: {
         type: 'boolean',
         default: false,
-        description: "Use Material Design, based on Google's Material Design 3 " +
+        description: 'Use Material Design, following Material Design 3 ' +
             '(shell template only).',
       },
       install: {

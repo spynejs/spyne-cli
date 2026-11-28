@@ -25,7 +25,7 @@ export const TEMPLATES = {
 };
 
 /**
- * Material Design is the shell template drawn with Google's Material Design 3:
+ * Material Design is the shell template drawn in Material Design 3:
  * the same pages, navigation, and content keys, and the generator builds it
  * from a site description as it builds the shell. So it is a choice within the
  * shell template (`--material`), not a third template, and a site description
@@ -34,7 +34,7 @@ export const TEMPLATES = {
 export const MATERIAL = {
   template: 'shell',
   label: 'Material Design',
-  description: "based on Google's Material Design 3",
+  description: 'follows Material Design 3',
   repo: 'https://github.com/spynejs/application-shell-material.git',
 };
 

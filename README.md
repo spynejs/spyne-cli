@@ -70,15 +70,16 @@ initialisation.
 
 ### Material Design
 
-The `shell` template comes in a second design: Google's
-[Material Design 3](https://m3.material.io). It has the same pages, navigation,
+The `shell` template comes in a second design:
+[Material Design 3](https://m3.material.io), an open-source design system created
+by Google. It has the same pages, navigation,
 and content as the shell, drawn with Material's colours, type, shapes, motion,
 and components. See it at [material.spynejs.com](https://material.spynejs.com).
 
 When you choose `shell`, the CLI asks:
 
 ```
-Use Material Design? (based on Google's Material Design 3)
+Use Material Design? (follows Material Design 3)
 ```
 
 Enter keeps the shell's own design. To answer without being asked:

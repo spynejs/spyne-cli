@@ -374,7 +374,7 @@ describe('Material Design, the shell template in another design', () => {
     expect(question.name).to.equal('material');
     expect(question.initial).to.equal(false);
     expect(question.message).to.contain('Use Material Design?');
-    expect(question.message).to.contain("based on Google's Material Design 3");
+    expect(question.message).to.contain('follows Material Design 3');
   });
 
   it('should be listed in the command help', () => {
