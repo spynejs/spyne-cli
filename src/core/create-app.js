@@ -33,8 +33,7 @@ export const TEMPLATES = {
  */
 export const MATERIAL = {
   template: 'shell',
-  label: 'Material Design',
-  description: 'follows Material Design 3',
+  label: 'Material Design 3',
   repo: 'https://github.com/spynejs/application-shell-material.git',
 };
 

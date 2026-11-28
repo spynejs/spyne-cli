@@ -79,7 +79,7 @@ and components. See it at [material.spynejs.com](https://material.spynejs.com).
 When you choose `shell`, the CLI asks:
 
 ```
-Use Material Design? (follows Material Design 3)
+Use Material Design 3?
 ```
 
 Enter keeps the shell's own design. To answer without being asked:

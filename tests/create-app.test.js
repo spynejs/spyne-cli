@@ -373,8 +373,8 @@ describe('Material Design, the shell template in another design', () => {
     expect(question.type).to.equal('confirm');
     expect(question.name).to.equal('material');
     expect(question.initial).to.equal(false);
-    expect(question.message).to.contain('Use Material Design?');
-    expect(question.message).to.contain('follows Material Design 3');
+    expect(question.message).to.contain('Use Material Design 3?');
+    expect(question.message).to.not.contain('(');
   });
 
   it('should be listed in the command help', () => {
@@ -424,7 +424,7 @@ describe('Material Design, the shell template in another design', () => {
       appName: 'my-app', path: '/tmp/my-app', template: 'shell', nextSteps: [],
     };
     expect(renderAppResult({...base, design: 'material'})).
-        to.contain('Design: Material Design');
+        to.contain('Design: Material Design 3');
     expect(renderAppResult(base)).to.not.contain('Design:');
   });
 

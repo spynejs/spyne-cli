@@ -111,7 +111,7 @@ export const appNamePrompt = () => ({
 export const materialPrompt = () => ({
   type: 'confirm',
   name: 'material',
-  message: c.blueBright(`Use ${MATERIAL.label}? (${MATERIAL.description})`),
+  message: c.blueBright(`Use ${MATERIAL.label}?`),
   initial: false,
 });
 
