@@ -169,4 +169,11 @@ Contributions are welcome! Please feel free to submit a Pull Request or open an 
 
 ## License
 
-This project is licensed under the AGPL-3.0-or-later License.
+Copyright (c) Frank Batista.
+
+This project is licensed under the GNU Lesser General Public License v3.0 or
+later (LGPL-3.0-or-later), the same license family as the
+[SpyneJS](https://github.com/spynejs/spynejs) framework. See [LICENSE](LICENSE).
+
+The license covers the CLI itself. Applications default to MIT and files the
+CLI generates fall outside of this license.

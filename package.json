@@ -45,7 +45,7 @@
     "url": "git+ssh://git@github.com/spynejs/spyne-cli.git"
   },
   "author": "Frank Batista",
-  "license": "AGPL-3.0-or-later",
+  "license": "LGPL-3.0-or-later",
   "bugs": {
     "url": "https://github.com/spynejs/spyne-cli/issues"
   },
