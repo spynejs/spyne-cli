@@ -70,6 +70,11 @@ export const commands = [
         default: false,
         description: 'Use Material Design 3 (shell template only).',
       },
+      carbon: {
+        type: 'boolean',
+        default: false,
+        description: 'Use the Carbon-based design (shell template only).',
+      },
       install: {
         type: 'boolean',
         default: true,

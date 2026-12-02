@@ -131,8 +131,10 @@ async function resolveAppArgs() {
     ({template: args.template} = await prompt(templatePrompt()));
   }
 
-  // Shell's first follow-up: its own design, or Material Design.
-  if (args.template === 'shell' && !provided.has('material')) {
+  // Shell's first follow-up: its own design, or Material Design. A design
+  // already given by its flag (--material, --carbon) is not asked about.
+  if (args.template === 'shell' && !provided.has('material') &&
+      !provided.has('carbon')) {
     ({material: args.material} = await prompt(materialPrompt()));
   }
 

@@ -132,10 +132,12 @@ export const extractPackage = (zipBuffer, targetDir) => {
  */
 export const GENERATOR_WAIT_MS = 240000;
 
-export const generatorRequestBody = ({sitePrompt, material = false}) => ({
+export const generatorRequestBody = (
+    {sitePrompt, material = false, carbon = false}) => ({
   prompt: sitePrompt,
   options: {
     ...(material ? {design: 'material'} : {}),
+    ...(carbon ? {design: 'carbon'} : {}),
     waitMs: GENERATOR_WAIT_MS,
   },
 });
@@ -149,7 +151,7 @@ export const generatorRequestBody = ({sitePrompt, material = false}) => ({
  *     claimToken so renderers can surface the CMS claim.
  */
 export async function fetchGeneratedApp(
-    {sitePrompt, targetDir, onProgress, material = false}) {
+    {sitePrompt, targetDir, onProgress, material = false, carbon = false}) {
   onProgress({
     step: 'generate',
     status: 'start',
@@ -168,7 +170,8 @@ export async function fetchGeneratedApp(
             ? {'x-generation-key': process.env.SPYNE_CLI_GENERATOR_KEY}
             : {}),
       },
-      body: JSON.stringify(generatorRequestBody({sitePrompt, material})),
+      body: JSON.stringify(
+          generatorRequestBody({sitePrompt, material, carbon})),
       signal: AbortSignal.timeout(GENERATOR_WAIT_MS),
     });
     body = await res.json().catch(() => ({}));

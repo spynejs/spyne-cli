@@ -5,7 +5,7 @@ import c from 'ansi-colors';
 import ora from 'ora';
 import {generatePromptOutput} from '../templates/generate-prompt-output.js';
 import {commands} from '../registry.js';
-import {MATERIAL, TEMPLATES} from '../core/create-app.js';
+import {CARBON, MATERIAL, TEMPLATES} from '../core/create-app.js';
 
 /**
  * Rebuild the legacy shapes generatePromptOutput expects, so module output is
@@ -38,6 +38,7 @@ export const renderAppResult = (result) => {
         ? `Template: ${result.template} (AI-generated, app id ${result.appId})`
         : `Template: ${result.template}`,
     ...(result.design === 'material' ? [`Design: ${MATERIAL.label}`] : []),
+    ...(result.design === 'carbon' ? [`Design: ${CARBON.label}`] : []),
     ...renderPhotoCredit(result.photos),
     '',
     'Next steps:',

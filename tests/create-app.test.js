@@ -7,6 +7,7 @@ import {
   applyProjectIdentity,
   createApp,
   detectSpyneProject,
+  CARBON,
   MATERIAL,
   repoFor,
   sanitizePackageName,
@@ -426,6 +427,114 @@ describe('Material Design, the shell template in another design', () => {
     expect(renderAppResult({...base, design: 'material'})).
         to.contain('Design: Material Design 3');
     expect(renderAppResult(base)).to.not.contain('Design:');
+  });
+
+});
+
+describe('Carbon-based, the shell template in a third design', () => {
+  // Same isolation as the template repos: a developer may export the override.
+  const ENV_KEYS = [
+    'SPYNE_CLI_STARTER_REPO',
+    'SPYNE_CLI_SHELL_REPO',
+    'SPYNE_CLI_SHELL_MATERIAL_REPO',
+    'SPYNE_CLI_SHELL_CARBON_REPO',
+  ];
+  let saved;
+
+  beforeEach(() => {
+    saved = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
+    ENV_KEYS.forEach((k) => delete process.env[k]);
+  });
+
+  afterEach(() => {
+    ENV_KEYS.forEach((k) => {
+      if (saved[k] === undefined) delete process.env[k];
+      else process.env[k] = saved[k];
+    });
+  });
+
+  it('should clone the templates repo for the shell template when asked', () => {
+    expect(CARBON.repo).
+        to.equal('https://github.com/spynejs/application-shell-templates.git');
+    expect(CARBON.template).to.equal('shell');
+    expect(repoFor('shell', {carbon: true})).to.equal(CARBON.repo);
+    // Unless asked, the shell is the shell, and Material is Material.
+    expect(repoFor('shell')).to.equal(TEMPLATES.shell.repo);
+    expect(repoFor('shell', {carbon: false})).to.equal(TEMPLATES.shell.repo);
+    expect(repoFor('shell', {material: true})).to.equal(MATERIAL.repo);
+  });
+
+  it('should honor an env override of its repo', () => {
+    process.env.SPYNE_CLI_SHELL_CARBON_REPO = 'https://example.com/carbon.git';
+    process.env.SPYNE_CLI_SHELL_REPO = 'https://example.com/shell.git';
+    expect(repoFor('shell', {carbon: true})).
+        to.equal('https://example.com/carbon.git');
+    expect(repoFor('shell')).to.equal('https://example.com/shell.git');
+  });
+
+  it('should not exist for the starter template', async () => {
+    expect(repoFor('starter', {carbon: true})).
+        to.equal(TEMPLATES.starter.repo);
+
+    // Rejected before the network is touched.
+    const result = await createApp({
+      appName: `spyne-cli-test-no-such-dir-${Date.now()}`,
+      template: 'starter',
+      carbon: true,
+      install: false,
+      git: false,
+    });
+    expect(result.ok).to.equal(false);
+    expect(result.error.code).to.equal('CARBON_UNSUPPORTED');
+  });
+
+  it('should not be combined with Material Design', async () => {
+    // Rejected before the network is touched.
+    const result = await createApp({
+      appName: `spyne-cli-test-no-such-dir-${Date.now()}`,
+      template: 'shell',
+      material: true,
+      carbon: true,
+      install: false,
+      git: false,
+    });
+    expect(result.ok).to.equal(false);
+    expect(result.error.code).to.equal('DESIGN_CONFLICT');
+    expect(result.error.message).to.contain('--material or --carbon');
+  });
+
+  it('should be a flag that is off unless given', () => {
+    const off = parseArgs(['create-app', 'my-app']);
+    expect(off.args.carbon).to.equal(false);
+    expect(off.provided.has('carbon')).to.equal(false);
+
+    const on = parseArgs(
+        ['create-app', 'my-app', '--template', 'shell', '--carbon']);
+    expect(on.args.carbon).to.equal(true);
+    expect(on.args.template).to.equal('shell');
+    expect(on.provided.has('carbon')).to.equal(true);
+    expect(on.provided.has('material')).to.equal(false);
+    expect(on.errors).to.eql([]);
+  });
+
+  it('should be listed in the command help', () => {
+    expect(renderCommandHelp(getCommand('create-app'))).to.contain('--carbon');
+  });
+
+  it('should send the generator its design only when asked', () => {
+    expect(generatorRequestBody({sitePrompt: 'a bakery'}).options).
+        to.not.have.property('design');
+    const body = generatorRequestBody({sitePrompt: 'a bakery', carbon: true});
+    expect(body.options.design).to.equal('carbon');
+    expect(body.options.waitMs).to.equal(GENERATOR_WAIT_MS);
+  });
+
+  it('should say which design the app was created in', () => {
+    const base = {
+      appName: 'my-app', path: '/tmp/my-app', template: 'shell', nextSteps: [],
+    };
+    expect(renderAppResult({...base, design: 'carbon'})).
+        to.contain('Design: Carbon-based');
   });
 
 });

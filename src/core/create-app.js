@@ -37,6 +37,20 @@ export const MATERIAL = {
   repo: 'https://github.com/spynejs/application-shell-material.git',
 };
 
+/**
+ * Carbon-based is the shell template drawn by a theme in the manner of IBM's
+ * Carbon Design System: spynejs/application-shell-templates, whose default
+ * theme it is. Like Material Design it is a choice within the shell template
+ * (`--carbon`), with the same pages, navigation, and content keys, and the
+ * generator builds it from a site description. It is given by its flag; the
+ * shell's follow-up question still asks about Material Design alone.
+ */
+export const CARBON = {
+  template: 'shell',
+  label: 'Carbon-based',
+  repo: 'https://github.com/spynejs/application-shell-templates.git',
+};
+
 // Accepted silently; only the canonical values are documented.
 const TEMPLATE_ALIASES = {
   'app-shell': 'shell',
@@ -57,13 +71,18 @@ export const resolveTemplate = (name) => {
  * the templates are published — scaffold from somewhere else. Read at call
  * time so it is settable per invocation.
  *
- *   SPYNE_CLI_STARTER_REPO, SPYNE_CLI_SHELL_REPO, SPYNE_CLI_SHELL_MATERIAL_REPO
+ *   SPYNE_CLI_STARTER_REPO, SPYNE_CLI_SHELL_REPO, SPYNE_CLI_SHELL_MATERIAL_REPO,
+ *   SPYNE_CLI_SHELL_CARBON_REPO
  *
- * `material` selects the shell template's Material Design repository.
+ * `material` selects the shell template's Material Design repository, and
+ * `carbon` its Carbon-based one.
  */
-export const repoFor = (templateKey, {material = false} = {}) => {
+export const repoFor = (templateKey, {material = false, carbon = false} = {}) => {
   if (material && templateKey === MATERIAL.template) {
     return process.env.SPYNE_CLI_SHELL_MATERIAL_REPO || MATERIAL.repo;
+  }
+  if (carbon && templateKey === CARBON.template) {
+    return process.env.SPYNE_CLI_SHELL_CARBON_REPO || CARBON.repo;
   }
   const envKey = `SPYNE_CLI_${templateKey.toUpperCase().replace(/-/g, '_')}_REPO`;
   return process.env[envKey] || TEMPLATES[templateKey].repo;
@@ -139,6 +158,7 @@ export const detectSpyneProject = (startDir = process.cwd()) => {
  * @param {string} args.appName
  * @param {string} [args.template] 'starter' | 'shell'
  * @param {boolean} [args.material] shell template in Material Design (default false)
+ * @param {boolean} [args.carbon] shell template in the Carbon-based design (default false)
  * @param {boolean} [args.install] install dependencies (default true)
  * @param {boolean} [args.git] initialise a fresh git repo (default true)
  * @param {Function} [args.onProgress] ({step, status, message}) => void
@@ -209,12 +229,34 @@ export async function createApp(args = {}) {
     };
   }
 
-  const repo = repoFor(templateKey, {material});
+  const carbon = args.carbon === true;
+  if (carbon && templateKey !== CARBON.template) {
+    return {
+      ok: false,
+      error: {
+        code: 'CARBON_UNSUPPORTED',
+        message: 'Carbon-based is the shell template in another design. ' +
+            'Use --template shell (or drop --carbon).',
+      },
+    };
+  }
+  if (material && carbon) {
+    return {
+      ok: false,
+      error: {
+        code: 'DESIGN_CONFLICT',
+        message: 'Material Design and Carbon-based are two designs of the ' +
+            'shell template. Use --material or --carbon, not both.',
+      },
+    };
+  }
+
+  const repo = repoFor(templateKey, {material, carbon});
   let generated;
 
   if (sitePrompt) {
     generated = await fetchGeneratedApp(
-        {sitePrompt, targetDir, onProgress, material});
+        {sitePrompt, targetDir, onProgress, material, carbon});
     if (!generated.ok) return generated;
   } else {
     onProgress({step: 'clone', status: 'start', message: 'Cloning template...'});
@@ -274,6 +316,7 @@ export async function createApp(args = {}) {
     path: targetDir,
     template: templateKey,
     ...(material ? {design: 'material'} : {}),
+    ...(carbon ? {design: 'carbon'} : {}),
     ...(generated
         ? {
           generated: true,

@@ -64,8 +64,8 @@ npx spyne-cli create-app my-app --template shell
 | `shell` (default) | pages, navigation, and UI components |
 | `starter` | `app.js` and a hello-world view |
 
-Options: `-t, --template`, `--material` for Material Design (below),
-`--no-install` to skip dependency installation, `--no-git` to skip git
+Options: `-t, --template`, `--material` for Material Design and `--carbon` for
+the Carbon-based design (both below), `--no-install` to skip dependency installation, `--no-git` to skip git
 initialisation.
 
 ### Material Design
@@ -91,6 +91,25 @@ npx spyne-cli create-app my-app --material
 `--material` works with a site description (`--prompt`) too. It is the shell
 template in another design, so it is not offered for `starter`. The template is
 an independent implementation, and is not affiliated with or endorsed by Google.
+
+### Carbon-based
+
+The `shell` template comes in a third design, Carbon-based: the same pages,
+navigation, and content, drawn by a theme in the manner of IBM's
+[Carbon Design System](https://carbondesignsystem.com), an open-source design
+system created by IBM. See it at
+[templates.spynejs.com](https://templates.spynejs.com).
+
+```bash
+npx spyne-cli create-app my-app --carbon
+```
+
+`--carbon` works with a site description (`--prompt`) too: the site's color
+becomes the accent and its two typefaces replace the theme's, and the grays,
+square corners, and sizes stay as they are. It is given by its flag; the CLI's
+question asks about Material Design alone. It cannot be combined with
+`--material`, and it is not offered for `starter`. The template is an
+independent work, and is not affiliated with or endorsed by IBM.
 
 ### Images in generated apps
 
@@ -153,7 +172,8 @@ SPYNE_CLI_STARTER_REPO=https://github.com/you/your-starter.git \
 
 `SPYNE_CLI_STARTER_REPO` overrides the `starter` template;
 `SPYNE_CLI_SHELL_REPO` overrides `shell`;
-`SPYNE_CLI_SHELL_MATERIAL_REPO` overrides `shell` with `--material`.
+`SPYNE_CLI_SHELL_MATERIAL_REPO` overrides `shell` with `--material`;
+`SPYNE_CLI_SHELL_CARBON_REPO` overrides `shell` with `--carbon`.
 
 ### Deprecated and removed
 
