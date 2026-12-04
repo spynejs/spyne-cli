@@ -10,7 +10,8 @@ import {generateModule} from './core/generate-module.js';
 import {createApp, detectSpyneProject, MATERIAL} from './core/create-app.js';
 import {
   appNamePrompt,
-  materialPrompt,
+  designFlags,
+  designPrompt,
   createProgressReporter,
   renderAppResult,
   renderError,
@@ -97,16 +98,17 @@ export default class SpyneFilePrompt {
     // Template first: the general choice before the specific one.
     const {template} = await prompt(templatePrompt());
 
-    // The shell's follow-up: its own design, or Material Design.
-    const {material} = template === MATERIAL.template
-        ? await prompt(materialPrompt())
-        : {material: false};
+    // The shell's follow-up: which design.
+    const {material, carbon} = template === MATERIAL.template
+        ? designFlags((await prompt(designPrompt())).design)
+        : designFlags();
 
     const {appName} = await prompt(appNamePrompt());
 
     const result = await createApp({
       template,
       material,
+      carbon,
       appName,
       onProgress: createProgressReporter(),
     });

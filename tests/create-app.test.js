@@ -21,7 +21,9 @@ import {
 } from '../src/core/generate-app.js';
 import {parseArgs} from '../src/cli/args.js';
 import {
-  materialPrompt,
+  designChoices,
+  designFlags,
+  designPrompt,
   renderAppResult,
   renderCommandHelp,
   renderPhotoCredit,
@@ -369,13 +371,29 @@ describe('Material Design, the shell template in another design', () => {
     expect(on.errors).to.eql([]);
   });
 
-  it('should be asked as a yes or no question that defaults to no', () => {
-    const question = materialPrompt();
-    expect(question.type).to.equal('confirm');
-    expect(question.name).to.equal('material');
-    expect(question.initial).to.equal(false);
-    expect(question.message).to.contain('Use Material Design 3?');
-    expect(question.message).to.not.contain('(');
+  it('should be the second of a list of designs, the shell\'s own first', () => {
+    const question = designPrompt();
+    expect(question.type).to.equal('select');
+    expect(question.name).to.equal('design');
+    expect(question.initial).to.equal(0);
+    expect(question.choices.map((choice) => choice.name)).
+        to.eql(['default', 'material', 'carbon']);
+
+    const [own, material, carbon] = designChoices();
+    expect(own.message).to.contain('Default');
+    expect(material.message).to.contain('Material Design 3');
+    expect(material.hint).to.contain('based on Google');
+    expect(carbon.message).to.contain('Carbon');
+    expect(carbon.hint).to.contain('based on IBM');
+  });
+
+  it('should turn a chosen design into the flags createApp reads', () => {
+    expect(designFlags('default')).to.eql({material: false, carbon: false});
+    expect(designFlags('material')).to.eql({material: true, carbon: false});
+    expect(designFlags('carbon')).to.eql({material: false, carbon: true});
+    // no answer, or one that is no design, is the shell's own
+    expect(designFlags()).to.eql({material: false, carbon: false});
+    expect(designFlags('other')).to.eql({material: false, carbon: false});
   });
 
   it('should be listed in the command help', () => {

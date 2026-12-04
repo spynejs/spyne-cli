@@ -107,13 +107,57 @@ export const appNamePrompt = () => ({
       'An app name is required.',
 });
 
-// The shell template's first follow-up: its own design, or Material Design.
-// Enter keeps the shell's own design.
-export const materialPrompt = () => ({
-  type: 'confirm',
-  name: 'material',
-  message: c.blueBright(`Use ${MATERIAL.label}?`),
-  initial: false,
+// The shell template's designs, in the order they are offered. `name` is what
+// the choice answers with; `flags` is what it means to createApp.
+export const DESIGNS = [
+  {
+    name: 'default',
+    label: 'Default',
+    hint: "the Application Shell's own design",
+    flags: {material: false, carbon: false},
+  },
+  {
+    name: 'material',
+    label: MATERIAL.label,
+    hint: "based on Google's design system",
+    flags: {material: true, carbon: false},
+  },
+  {
+    name: 'carbon',
+    label: 'Carbon',
+    hint: "based on IBM's Carbon Design System",
+    flags: {material: false, carbon: true},
+  },
+];
+
+/**
+ * Design choices for the enquirer select. `name` must be the design's key, not
+ * its label — it is what designFlags reads.
+ */
+export const designChoices = () => DESIGNS.map((d) => ({
+  name: d.name,
+  message: c.greenBright(d.label),
+  hint: c.dim(`— ${d.hint}`),
+}));
+
+// The shell template's first follow-up: which design. The shell's own is
+// first, so Enter keeps it.
+export const designPrompt = () => {
+  const choices = designChoices();
+  return {
+    type: 'select',
+    name: 'design',
+    message: c.blueBright('Choose a design'),
+    choices,
+    initial: 0,
+    ...selectSizing(choices.length),
+  };
+};
+
+// What a chosen design means to createApp. An answer that is not a design
+// (or none) is the shell's own.
+export const designFlags = (design) => ({
+  ...(DESIGNS.find((d) => d.name === design) ?? DESIGNS[0]).flags,
 });
 
 // The default follow-up when the shell template is chosen: describing the

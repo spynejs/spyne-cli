@@ -42,8 +42,8 @@ export const MATERIAL = {
  * Carbon Design System: spynejs/application-shell-templates, whose default
  * theme it is. Like Material Design it is a choice within the shell template
  * (`--carbon`), with the same pages, navigation, and content keys, and the
- * generator builds it from a site description. It is given by its flag; the
- * shell's follow-up question still asks about Material Design alone.
+ * generator builds it from a site description. The shell's follow-up question
+ * offers it, third in its list of designs.
  */
 export const CARBON = {
   template: 'shell',

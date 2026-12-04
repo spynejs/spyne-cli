@@ -11,7 +11,8 @@ import {parseArgs, validateArgs} from './src/cli/args.js';
 import {
   appNamePrompt,
   createProgressReporter,
-  materialPrompt,
+  designFlags,
+  designPrompt,
   renderAppResult,
   renderCommandHelp,
   renderError,
@@ -131,11 +132,12 @@ async function resolveAppArgs() {
     ({template: args.template} = await prompt(templatePrompt()));
   }
 
-  // Shell's first follow-up: its own design, or Material Design. A design
-  // already given by its flag (--material, --carbon) is not asked about.
+  // Shell's first follow-up: which design. A design already given by its
+  // flag (--material, --carbon) is not asked about.
   if (args.template === 'shell' && !provided.has('material') &&
       !provided.has('carbon')) {
-    ({material: args.material} = await prompt(materialPrompt()));
+    const {design} = await prompt(designPrompt());
+    ({material: args.material, carbon: args.carbon} = designFlags(design));
   }
 
   // Shell's default follow-up: a site description sends scaffolding through

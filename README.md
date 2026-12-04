@@ -76,10 +76,13 @@ by Google. It has the same pages, navigation,
 and content as the shell, drawn with Material's colours, type, shapes, motion,
 and components. See it at [material.spynejs.com](https://material.spynejs.com).
 
-When you choose `shell`, the CLI asks:
+When you choose `shell`, the CLI asks which design:
 
 ```
-Use Material Design 3?
+Choose a design
+❯ Default — the Application Shell's own design
+  Material Design 3 — based on Google's design system
+  Carbon — based on IBM's Carbon Design System
 ```
 
 Enter keeps the shell's own design. To answer without being asked:
@@ -106,8 +109,8 @@ npx spyne-cli create-app my-app --carbon
 
 `--carbon` works with a site description (`--prompt`) too: the site's color
 becomes the accent and its two typefaces replace the theme's, and the grays,
-square corners, and sizes stay as they are. It is given by its flag; the CLI's
-question asks about Material Design alone. It cannot be combined with
+square corners, and sizes stay as they are. It is the third choice in the CLI's
+list of designs. It cannot be combined with
 `--material`, and it is not offered for `starter`. The template is an
 independent work, and is not affiliated with or endorsed by IBM.
 
