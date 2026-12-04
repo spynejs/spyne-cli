@@ -379,12 +379,19 @@ describe('Material Design, the shell template in another design', () => {
     expect(question.choices.map((choice) => choice.name)).
         to.eql(['default', 'material', 'carbon']);
 
+    expect(question.message).to.contain('Choose a design system');
+
+    // the shell's own design says nothing more; the other two say what they
+    // are based on, in the same words
     const [own, material, carbon] = designChoices();
     expect(own.message).to.contain('Default');
+    expect(own).to.not.have.property('hint');
     expect(material.message).to.contain('Material Design 3');
-    expect(material.hint).to.contain('based on Google');
+    expect(material.hint).
+        to.contain('based on Google\'s open-source design system');
     expect(carbon.message).to.contain('Carbon');
-    expect(carbon.hint).to.contain('based on IBM');
+    expect(carbon.hint).
+        to.contain('based on IBM\'s open-source design system');
   });
 
   it('should turn a chosen design into the flags createApp reads', () => {

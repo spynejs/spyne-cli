@@ -76,13 +76,13 @@ by Google. It has the same pages, navigation,
 and content as the shell, drawn with Material's colours, type, shapes, motion,
 and components. See it at [material.spynejs.com](https://material.spynejs.com).
 
-When you choose `shell`, the CLI asks which design:
+When you choose `shell`, the CLI asks which design system:
 
 ```
-Choose a design
-❯ Default — the Application Shell's own design
-  Material Design 3 — based on Google's design system
-  Carbon — based on IBM's Carbon Design System
+Choose a design system
+❯ Default
+  Material Design 3 — based on Google's open-source design system
+  Carbon — based on IBM's open-source design system
 ```
 
 Enter keeps the shell's own design. To answer without being asked:

@@ -108,24 +108,24 @@ export const appNamePrompt = () => ({
 });
 
 // The shell template's designs, in the order they are offered. `name` is what
-// the choice answers with; `flags` is what it means to createApp.
+// the choice answers with; `flags` is what it means to createApp; `hint` says
+// what a design is based on, and the shell's own design needs none.
 export const DESIGNS = [
   {
     name: 'default',
     label: 'Default',
-    hint: "the Application Shell's own design",
     flags: {material: false, carbon: false},
   },
   {
     name: 'material',
     label: MATERIAL.label,
-    hint: "based on Google's design system",
+    hint: "based on Google's open-source design system",
     flags: {material: true, carbon: false},
   },
   {
     name: 'carbon',
     label: 'Carbon',
-    hint: "based on IBM's Carbon Design System",
+    hint: "based on IBM's open-source design system",
     flags: {material: false, carbon: true},
   },
 ];
@@ -137,7 +137,7 @@ export const DESIGNS = [
 export const designChoices = () => DESIGNS.map((d) => ({
   name: d.name,
   message: c.greenBright(d.label),
-  hint: c.dim(`— ${d.hint}`),
+  ...(d.hint ? {hint: c.dim(`— ${d.hint}`)} : {}),
 }));
 
 // The shell template's first follow-up: which design. The shell's own is
@@ -147,7 +147,7 @@ export const designPrompt = () => {
   return {
     type: 'select',
     name: 'design',
-    message: c.blueBright('Choose a design'),
+    message: c.blueBright('Choose a design system'),
     choices,
     initial: 0,
     ...selectSizing(choices.length),
