@@ -19,7 +19,7 @@ export const TEMPLATES = {
   starter: {
     value: 'starter',
     label: 'Application Starter',
-    description: 'minimal: app.js + a hello-world view',
+    description: 'minimal: index.js + a hello-world view',
     repo: 'https://github.com/spynejs/application-starter.git',
   },
 };

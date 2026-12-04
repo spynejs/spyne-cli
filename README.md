@@ -22,7 +22,8 @@ To install the `spyne-cli`, you need to have Node.js and npm installed on your s
 
 ## Requirements
 
-Node.js 18 or newer.
+Node.js 22.15 or newer. The templates' dev server and test runner need it, so an
+app created on an older Node installs but does not start.
 
 ## Usage
 
@@ -62,7 +63,7 @@ npx spyne-cli create-app my-app --template shell
 | Template | Contents |
 | --- | --- |
 | `shell` (default) | pages, navigation, and UI components |
-| `starter` | `app.js` and a hello-world view |
+| `starter` | `index.js` and a hello-world view |
 
 Options: `-t, --template`, `--material` for Material Design and `--carbon` for
 the Carbon-based design (both below), `--no-install` to skip dependency installation, `--no-git` to skip git

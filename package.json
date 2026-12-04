@@ -14,7 +14,7 @@
   "description": "Generates spyne objects and saves them to standard spyne.",
   "main": "src/registry.js",
   "engines": {
-    "node": ">=18"
+    "node": ">=22.15.0"
   },
   "files": [
     "index.js",
