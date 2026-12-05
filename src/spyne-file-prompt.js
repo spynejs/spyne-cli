@@ -17,6 +17,7 @@ import {
   renderError,
   renderModuleResult,
   selectSizing,
+  sitePromptPrompt,
   templatePrompt,
 } from './cli/render.js';
 
@@ -103,12 +104,20 @@ export default class SpyneFilePrompt {
         ? designFlags((await prompt(designPrompt())).design)
         : designFlags();
 
+    // The shell's second follow-up, as in create-app: a site description
+    // sends scaffolding through the AI generator; an empty answer keeps the
+    // blank shell.
+    const sitePrompt = template === MATERIAL.template
+        ? String((await prompt(sitePromptPrompt())).prompt).trim()
+        : '';
+
     const {appName} = await prompt(appNamePrompt());
 
     const result = await createApp({
       template,
       material,
       carbon,
+      ...(sitePrompt ? {prompt: sitePrompt} : {}),
       appName,
       onProgress: createProgressReporter(),
     });
