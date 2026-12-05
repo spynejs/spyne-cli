@@ -99,12 +99,36 @@ const run = (command, args, cwd) => new Promise((resolve) => {
   child.on('error', () => resolve(-1));
 });
 
-const updateIndexTitle = (targetDir, appName) => {
+const escapeHtml = (text) => String(text).
+    replace(/&/g, '&amp;').
+    replace(/</g, '&lt;').
+    replace(/>/g, '&gt;');
+
+/**
+ * The name a generated site was given, as its model holds it. A generated
+ * app's title is that name, not the folder the app was made in: the title is
+ * what a browser tab, a search result and a shared link show.
+ */
+const generatedSiteName = (targetDir) => {
+  const modelPath = path.join(
+      targetDir, 'src', 'static', 'data', 'app.model.json');
+  try {
+    const model = JSON.parse(fs.readFileSync(modelPath, 'utf-8'));
+    const name = model?.uiProps?.appTitle ?? model?.text?.header;
+    return typeof name === 'string' && name.trim() !== '' ? name.trim() : null;
+  } catch {
+    return null;
+  }
+};
+
+const updateIndexTitle = (targetDir, title) => {
   const indexFilePath = path.join(targetDir, 'src', 'index.tmpl.html');
   if (!fs.existsSync(indexFilePath)) return;
   const content = fs.readFileSync(indexFilePath, 'utf-8');
+  // a function, so that a `$` in a name is not read as a replacement pattern
   fs.writeFileSync(indexFilePath,
-      content.replace(/<title>.*<\/title>/, `<title>${appName}</title>`),
+      content.replace(/<title>.*<\/title>/,
+          () => `<title>${escapeHtml(title)}</title>`),
       'utf-8');
 };
 
@@ -123,8 +147,10 @@ const updatePackageName = (targetDir, appName) => {
  * Rebrand a freshly cloned template as the user's app. Exported so the
  * post-clone pipeline is testable without reaching the network.
  */
-export const applyProjectIdentity = (targetDir, appName) => {
-  updateIndexTitle(targetDir, appName);
+export const applyProjectIdentity = (
+    targetDir, appName, {generated = false} = {}) => {
+  const siteName = generated ? generatedSiteName(targetDir) : null;
+  updateIndexTitle(targetDir, siteName ?? appName);
   updatePackageName(targetDir, appName);
 };
 
@@ -279,7 +305,7 @@ export async function createApp(args = {}) {
     fs.rmSync(path.join(targetDir, '.git'), {recursive: true, force: true});
   }
 
-  applyProjectIdentity(targetDir, appName);
+  applyProjectIdentity(targetDir, appName, {generated: Boolean(generated)});
 
   let gitInitialized = false;
   if (initGit) {

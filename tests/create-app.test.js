@@ -97,6 +97,41 @@ describe('post-clone project identity', () => {
     expect(html).to.not.contain('SpyneJS Starter');
   });
 
+  it('should title a generated app with its site\'s name', () => {
+    const dataDir = path.join(templateDir, 'src', 'static', 'data');
+    fs.mkdirSync(dataDir, {recursive: true});
+    fs.writeFileSync(path.join(dataDir, 'app.model.json'),
+        JSON.stringify({uiProps: {appTitle: 'Spoke & Wrench'}}));
+    applyProjectIdentity(templateDir, 'bike-shop', {generated: true});
+    const html = fs.readFileSync(
+        path.join(templateDir, 'src', 'index.tmpl.html'), 'utf-8');
+    const pkg = JSON.parse(
+        fs.readFileSync(path.join(templateDir, 'package.json'), 'utf-8'));
+
+    expect(html).to.contain('<title>Spoke &amp; Wrench</title>');
+    expect(pkg.name).to.equal('bike-shop');
+  });
+
+  it('should title a generated app by its folder when its model names no site', () => {
+    applyProjectIdentity(templateDir, 'bike-shop', {generated: true});
+    const html = fs.readFileSync(
+        path.join(templateDir, 'src', 'index.tmpl.html'), 'utf-8');
+
+    expect(html).to.contain('<title>bike-shop</title>');
+  });
+
+  it('should keep a cloned template\'s title the app\'s name', () => {
+    const dataDir = path.join(templateDir, 'src', 'static', 'data');
+    fs.mkdirSync(dataDir, {recursive: true});
+    fs.writeFileSync(path.join(dataDir, 'app.model.json'),
+        JSON.stringify({uiProps: {appTitle: 'Application Shell'}}));
+    applyProjectIdentity(templateDir, 'My Shop');
+    const html = fs.readFileSync(
+        path.join(templateDir, 'src', 'index.tmpl.html'), 'utf-8');
+
+    expect(html).to.contain('<title>My Shop</title>');
+  });
+
   it('should not throw when a template omits index.tmpl.html', () => {
     fs.rmSync(path.join(templateDir, 'src', 'index.tmpl.html'));
     expect(() => applyProjectIdentity(templateDir, 'my-shop')).to.not.throw();
