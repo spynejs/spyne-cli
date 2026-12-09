@@ -15,6 +15,7 @@ import {
   TEMPLATES,
 } from '../src/core/create-app.js';
 import {
+  designUnavailable,
   generatorRequestBody,
   GENERATOR_WAIT_MS,
   errorFor,
@@ -665,13 +666,18 @@ describe('Bootstrap, the shell template in a fourth design', () => {
     }
   });
 
-  it('should not take a site description, and say why', async () => {
-    // Rejected before the generator is called.
-    const result = await rejected(
-        {template: 'shell', bootstrap: true, prompt: 'a bakery'});
-    expect(result.ok).to.equal(false);
-    expect(result.error.code).to.equal('BOOTSTRAP_PROMPT_UNSUPPORTED');
-    expect(result.error.message).to.contain('not generated in Bootstrap yet');
+  it('should send its design with a site description', () => {
+    expect(generatorRequestBody({sitePrompt: 'a bakery', bootstrap: true}).
+        options.design).to.equal('bootstrap');
+    expect(generatorRequestBody({sitePrompt: 'a bakery'}).options).
+        to.not.have.property('design');
+  });
+
+  it('should say so when the generator built another design', () => {
+    const error = designUnavailable('bootstrap', 'shell');
+    expect(error.code).to.equal('GENERATION_DESIGN_UNAVAILABLE');
+    expect(error.message).to.contain('"bootstrap"');
+    expect(error.message).to.contain('"shell"');
   });
 
   it('should be a flag that is off unless given', () => {

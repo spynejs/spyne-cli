@@ -142,10 +142,8 @@ async function resolveAppArgs() {
   }
 
   // Shell's default follow-up: a site description sends scaffolding through
-  // the AI generator; an empty answer keeps the blank shell. Bootstrap is not
-  // generated yet, so it is not asked for one.
-  if (args.template === 'shell' && !provided.has('prompt') &&
-      args.bootstrap !== true) {
+  // the AI generator; an empty answer keeps the blank shell.
+  if (args.template === 'shell' && !provided.has('prompt')) {
     const {prompt: sitePrompt} = await prompt(sitePromptPrompt());
     if (String(sitePrompt).trim()) args.prompt = sitePrompt;
   }
