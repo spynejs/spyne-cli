@@ -78,7 +78,7 @@ export const commands = [
       bootstrap: {
         type: 'boolean',
         default: false,
-        description: 'Use Bootstrap 5 (shell template only; no --prompt).',
+        description: 'Use Bootstrap 5 (shell template only).',
       },
       install: {
         type: 'boolean',

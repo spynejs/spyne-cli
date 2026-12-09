@@ -56,14 +56,12 @@ export const CARBON = {
  * Bootstrap's own CSS and what its components do rebuilt in SpyneJS:
  * spynejs/application-shell-bootstrap. Like the other two it is a choice
  * within the shell template (`--bootstrap`), fourth in the shell's list of
- * designs. Unlike them the generator does not build it yet, so a site
- * description is not taken with it: `prompt` says so.
+ * designs, and the generator builds it from a site description.
  */
 export const BOOTSTRAP = {
   template: 'shell',
   label: 'Bootstrap 5',
   repo: 'https://github.com/spynejs/application-shell-bootstrap.git',
-  prompt: false,
 };
 
 // Accepted silently; only the canonical values are documented.
@@ -308,24 +306,12 @@ export async function createApp(args = {}) {
       },
     };
   }
-  if (bootstrap && sitePrompt) {
-    return {
-      ok: false,
-      error: {
-        code: 'BOOTSTRAP_PROMPT_UNSUPPORTED',
-        message: 'A site description is not generated in Bootstrap yet. ' +
-            'Drop --prompt for the Bootstrap template as it stands, or ' +
-            'drop --bootstrap to generate the site in another design.',
-      },
-    };
-  }
-
   const repo = repoFor(templateKey, {material, carbon, bootstrap});
   let generated;
 
   if (sitePrompt) {
     generated = await fetchGeneratedApp(
-        {sitePrompt, targetDir, onProgress, material, carbon});
+        {sitePrompt, targetDir, onProgress, material, carbon, bootstrap});
     if (!generated.ok) return generated;
   } else {
     onProgress({step: 'clone', status: 'start', message: 'Cloning template...'});

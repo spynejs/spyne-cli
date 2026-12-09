@@ -129,10 +129,12 @@ JavaScript is in the app.
 npx spyne-cli create-app my-app --bootstrap
 ```
 
-`--bootstrap` does not work with a site description (`--prompt`): the generator
-does not build a site in Bootstrap yet, and the CLI says so and stops. Chosen
-from the list of designs, it is not asked for a description. It cannot be
-combined with `--material` or `--carbon`, and it is not offered for `starter`.
+`--bootstrap` works with a site description (`--prompt`) too: the site's color
+becomes Bootstrap's `$primary` and its two typefaces Bootstrap's base and
+heading faces, set as Bootstrap variables in
+`src/scss/00-bootstrap/customize/_variables.scss`. It is the fourth choice in
+the CLI's list of designs. It cannot be combined with `--material` or
+`--carbon`, and it is not offered for `starter`.
 The template is an independent implementation, and is not affiliated with or
 endorsed by the Bootstrap project.
 

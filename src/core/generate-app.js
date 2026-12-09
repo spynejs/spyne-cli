@@ -35,6 +35,17 @@ const REFUSALS = {
       'time. If it fails again, try a shorter description.',
 };
 
+/**
+ * The generator answered with a site in another design than the one asked
+ * for: it is older than this release, or is not the one this release expects.
+ */
+export const designUnavailable = (asked, built) => ({
+  code: 'GENERATION_DESIGN_UNAVAILABLE',
+  message: `The generator does not build the "${asked}" design: it answered ` +
+      `with "${built}". Drop --prompt for the template as it stands, or ` +
+      'choose another design.',
+});
+
 export const errorFor = (status, body) => {
   if (status === 422) {
     const reason = body && Object.hasOwn(REFUSALS, body.reason) ?
@@ -133,11 +144,12 @@ export const extractPackage = (zipBuffer, targetDir) => {
 export const GENERATOR_WAIT_MS = 240000;
 
 export const generatorRequestBody = (
-    {sitePrompt, material = false, carbon = false}) => ({
+    {sitePrompt, material = false, carbon = false, bootstrap = false}) => ({
   prompt: sitePrompt,
   options: {
     ...(material ? {design: 'material'} : {}),
     ...(carbon ? {design: 'carbon'} : {}),
+    ...(bootstrap ? {design: 'bootstrap'} : {}),
     waitMs: GENERATOR_WAIT_MS,
   },
 });
@@ -151,7 +163,8 @@ export const generatorRequestBody = (
  *     claimToken so renderers can surface the CMS claim.
  */
 export async function fetchGeneratedApp(
-    {sitePrompt, targetDir, onProgress, material = false, carbon = false}) {
+    {sitePrompt, targetDir, onProgress, material = false, carbon = false,
+      bootstrap = false}) {
   onProgress({
     step: 'generate',
     status: 'start',
@@ -171,7 +184,7 @@ export async function fetchGeneratedApp(
             : {}),
       },
       body: JSON.stringify(
-          generatorRequestBody({sitePrompt, material, carbon})),
+          generatorRequestBody({sitePrompt, material, carbon, bootstrap})),
       signal: AbortSignal.timeout(GENERATOR_WAIT_MS),
     });
     body = await res.json().catch(() => ({}));
@@ -189,6 +202,16 @@ export async function fetchGeneratedApp(
   if (!res.ok || !body.packageUrl) {
     onProgress({step: 'generate', status: 'fail', message: 'Generation failed.'});
     return {ok: false, error: errorFor(res.status, body)};
+  }
+
+  // A generator that does not know a design builds the shell's own and says
+  // so (body.design). That is not what was asked for: stop before it is
+  // downloaded and named for a design it is not in.
+  const asked = generatorRequestBody(
+      {sitePrompt, material, carbon, bootstrap}).options.design;
+  if (asked && body.design && body.design !== asked) {
+    onProgress({step: 'generate', status: 'fail', message: 'Generation failed.'});
+    return {ok: false, error: designUnavailable(asked, body.design)};
   }
 
   const pageCount = Array.isArray(body.appModel && body.appModel.content)

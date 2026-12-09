@@ -107,7 +107,7 @@ export default class SpyneFilePrompt {
     // The shell's second follow-up, as in create-app: a site description
     // sends scaffolding through the AI generator; an empty answer keeps the
     // blank shell.
-    const sitePrompt = template === MATERIAL.template && !bootstrap
+    const sitePrompt = template === MATERIAL.template
         ? String((await prompt(sitePromptPrompt())).prompt).trim()
         : '';
 
