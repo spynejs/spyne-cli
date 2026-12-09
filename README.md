@@ -65,8 +65,8 @@ npx spyne-cli create-app my-app --template shell
 | `shell` (default) | pages, navigation, and UI components |
 | `starter` | `index.js` and a hello-world view |
 
-Options: `-t, --template`, `--material` for Material Design and `--carbon` for
-the Carbon-based design (both below), `--no-install` to skip dependency installation, `--no-git` to skip git
+Options: `-t, --template`, `--material` for Material Design, `--carbon` for
+the Carbon-based design and `--bootstrap` for Bootstrap (all below), `--no-install` to skip dependency installation, `--no-git` to skip git
 initialisation.
 
 ### Material Design
@@ -84,6 +84,7 @@ Choose a design system
 ❯ Default
   Material Design 3 — based on Google's open-source design system
   Carbon — based on IBM's open-source design system
+  Bootstrap 5 — the open-source Bootstrap framework, its CSS unmodified
 ```
 
 Enter keeps the shell's own design. To answer without being asked:
@@ -114,6 +115,26 @@ square corners, and sizes stay as they are. It is the third choice in the CLI's
 list of designs. It cannot be combined with
 `--material`, and it is not offered for `starter`. The template is an
 independent work, and is not affiliated with or endorsed by IBM.
+
+### Bootstrap
+
+The `shell` template comes in a fourth design:
+[Bootstrap](https://getbootstrap.com) 5.3, an open-source front-end framework.
+It is the shell written in Bootstrap's classes, with Bootstrap's own CSS
+compiled unmodified from its Sass. What Bootstrap's components do when they are
+pressed, focused or scrolled is done in SpyneJS, through channels: no Bootstrap
+JavaScript is in the app.
+
+```bash
+npx spyne-cli create-app my-app --bootstrap
+```
+
+`--bootstrap` does not work with a site description (`--prompt`): the generator
+does not build a site in Bootstrap yet, and the CLI says so and stops. Chosen
+from the list of designs, it is not asked for a description. It cannot be
+combined with `--material` or `--carbon`, and it is not offered for `starter`.
+The template is an independent implementation, and is not affiliated with or
+endorsed by the Bootstrap project.
 
 ### Images in generated apps
 
@@ -177,7 +198,8 @@ SPYNE_CLI_STARTER_REPO=https://github.com/you/your-starter.git \
 `SPYNE_CLI_STARTER_REPO` overrides the `starter` template;
 `SPYNE_CLI_SHELL_REPO` overrides `shell`;
 `SPYNE_CLI_SHELL_MATERIAL_REPO` overrides `shell` with `--material`;
-`SPYNE_CLI_SHELL_CARBON_REPO` overrides `shell` with `--carbon`.
+`SPYNE_CLI_SHELL_CARBON_REPO` overrides `shell` with `--carbon`;
+`SPYNE_CLI_SHELL_BOOTSTRAP_REPO` overrides `shell` with `--bootstrap`.
 
 ### Deprecated and removed
 

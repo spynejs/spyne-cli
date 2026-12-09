@@ -133,16 +133,19 @@ async function resolveAppArgs() {
   }
 
   // Shell's first follow-up: which design. A design already given by its
-  // flag (--material, --carbon) is not asked about.
+  // flag (--material, --carbon, --bootstrap) is not asked about.
   if (args.template === 'shell' && !provided.has('material') &&
-      !provided.has('carbon')) {
+      !provided.has('carbon') && !provided.has('bootstrap')) {
     const {design} = await prompt(designPrompt());
-    ({material: args.material, carbon: args.carbon} = designFlags(design));
+    ({material: args.material, carbon: args.carbon,
+      bootstrap: args.bootstrap} = designFlags(design));
   }
 
   // Shell's default follow-up: a site description sends scaffolding through
-  // the AI generator; an empty answer keeps the blank shell.
-  if (args.template === 'shell' && !provided.has('prompt')) {
+  // the AI generator; an empty answer keeps the blank shell. Bootstrap is not
+  // generated yet, so it is not asked for one.
+  if (args.template === 'shell' && !provided.has('prompt') &&
+      args.bootstrap !== true) {
     const {prompt: sitePrompt} = await prompt(sitePromptPrompt());
     if (String(sitePrompt).trim()) args.prompt = sitePrompt;
   }
