@@ -51,6 +51,21 @@ export const CARBON = {
   repo: 'https://github.com/spynejs/application-shell-templates.git',
 };
 
+/**
+ * Bootstrap is the shell template written in Bootstrap's classes, with
+ * Bootstrap's own CSS and what its components do rebuilt in SpyneJS:
+ * spynejs/application-shell-bootstrap. Like the other two it is a choice
+ * within the shell template (`--bootstrap`), fourth in the shell's list of
+ * designs. Unlike them the generator does not build it yet, so a site
+ * description is not taken with it: `prompt` says so.
+ */
+export const BOOTSTRAP = {
+  template: 'shell',
+  label: 'Bootstrap 5',
+  repo: 'https://github.com/spynejs/application-shell-bootstrap.git',
+  prompt: false,
+};
+
 // Accepted silently; only the canonical values are documented.
 const TEMPLATE_ALIASES = {
   'app-shell': 'shell',
@@ -72,12 +87,16 @@ export const resolveTemplate = (name) => {
  * time so it is settable per invocation.
  *
  *   SPYNE_CLI_STARTER_REPO, SPYNE_CLI_SHELL_REPO, SPYNE_CLI_SHELL_MATERIAL_REPO,
- *   SPYNE_CLI_SHELL_CARBON_REPO
+ *   SPYNE_CLI_SHELL_CARBON_REPO, SPYNE_CLI_SHELL_BOOTSTRAP_REPO
  *
- * `material` selects the shell template's Material Design repository, and
- * `carbon` its Carbon-based one.
+ * `material` selects the shell template's Material Design repository,
+ * `carbon` its Carbon-based one, and `bootstrap` its Bootstrap one.
  */
-export const repoFor = (templateKey, {material = false, carbon = false} = {}) => {
+export const repoFor = (templateKey,
+    {material = false, carbon = false, bootstrap = false} = {}) => {
+  if (bootstrap && templateKey === BOOTSTRAP.template) {
+    return process.env.SPYNE_CLI_SHELL_BOOTSTRAP_REPO || BOOTSTRAP.repo;
+  }
   if (material && templateKey === MATERIAL.template) {
     return process.env.SPYNE_CLI_SHELL_MATERIAL_REPO || MATERIAL.repo;
   }
@@ -185,6 +204,7 @@ export const detectSpyneProject = (startDir = process.cwd()) => {
  * @param {string} [args.template] 'starter' | 'shell'
  * @param {boolean} [args.material] shell template in Material Design (default false)
  * @param {boolean} [args.carbon] shell template in the Carbon-based design (default false)
+ * @param {boolean} [args.bootstrap] shell template in Bootstrap (default false)
  * @param {boolean} [args.install] install dependencies (default true)
  * @param {boolean} [args.git] initialise a fresh git repo (default true)
  * @param {Function} [args.onProgress] ({step, status, message}) => void
@@ -266,18 +286,41 @@ export async function createApp(args = {}) {
       },
     };
   }
-  if (material && carbon) {
+  const bootstrap = args.bootstrap === true;
+  if (bootstrap && templateKey !== BOOTSTRAP.template) {
+    return {
+      ok: false,
+      error: {
+        code: 'BOOTSTRAP_UNSUPPORTED',
+        message: 'Bootstrap is the shell template in another design. ' +
+            'Use --template shell (or drop --bootstrap).',
+      },
+    };
+  }
+  if ([material, carbon, bootstrap].filter(Boolean).length > 1) {
     return {
       ok: false,
       error: {
         code: 'DESIGN_CONFLICT',
-        message: 'Material Design and Carbon-based are two designs of the ' +
-            'shell template. Use --material or --carbon, not both.',
+        message: 'Material Design, Carbon-based and Bootstrap are designs ' +
+            'of the shell template. Use --material or --carbon or ' +
+            '--bootstrap, not more than one.',
+      },
+    };
+  }
+  if (bootstrap && sitePrompt) {
+    return {
+      ok: false,
+      error: {
+        code: 'BOOTSTRAP_PROMPT_UNSUPPORTED',
+        message: 'A site description is not generated in Bootstrap yet. ' +
+            'Drop --prompt for the Bootstrap template as it stands, or ' +
+            'drop --bootstrap to generate the site in another design.',
       },
     };
   }
 
-  const repo = repoFor(templateKey, {material, carbon});
+  const repo = repoFor(templateKey, {material, carbon, bootstrap});
   let generated;
 
   if (sitePrompt) {
@@ -343,6 +386,7 @@ export async function createApp(args = {}) {
     template: templateKey,
     ...(material ? {design: 'material'} : {}),
     ...(carbon ? {design: 'carbon'} : {}),
+    ...(bootstrap ? {design: 'bootstrap'} : {}),
     ...(generated
         ? {
           generated: true,

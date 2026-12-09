@@ -75,6 +75,11 @@ export const commands = [
         default: false,
         description: 'Use the Carbon-based design (shell template only).',
       },
+      bootstrap: {
+        type: 'boolean',
+        default: false,
+        description: 'Use Bootstrap 5 (shell template only; no --prompt).',
+      },
       install: {
         type: 'boolean',
         default: true,

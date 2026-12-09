@@ -5,7 +5,7 @@ import c from 'ansi-colors';
 import ora from 'ora';
 import {generatePromptOutput} from '../templates/generate-prompt-output.js';
 import {commands} from '../registry.js';
-import {CARBON, MATERIAL, TEMPLATES} from '../core/create-app.js';
+import {BOOTSTRAP, CARBON, MATERIAL, TEMPLATES} from '../core/create-app.js';
 
 /**
  * Rebuild the legacy shapes generatePromptOutput expects, so module output is
@@ -39,6 +39,7 @@ export const renderAppResult = (result) => {
         : `Template: ${result.template}`,
     ...(result.design === 'material' ? [`Design: ${MATERIAL.label}`] : []),
     ...(result.design === 'carbon' ? [`Design: ${CARBON.label}`] : []),
+    ...(result.design === 'bootstrap' ? [`Design: ${BOOTSTRAP.label}`] : []),
     ...renderPhotoCredit(result.photos),
     '',
     'Next steps:',
@@ -114,19 +115,25 @@ export const DESIGNS = [
   {
     name: 'default',
     label: 'Default',
-    flags: {material: false, carbon: false},
+    flags: {material: false, carbon: false, bootstrap: false},
   },
   {
     name: 'material',
     label: MATERIAL.label,
     hint: "based on Google's open-source design system",
-    flags: {material: true, carbon: false},
+    flags: {material: true, carbon: false, bootstrap: false},
   },
   {
     name: 'carbon',
     label: 'Carbon',
     hint: "based on IBM's open-source design system",
-    flags: {material: false, carbon: true},
+    flags: {material: false, carbon: true, bootstrap: false},
+  },
+  {
+    name: 'bootstrap',
+    label: BOOTSTRAP.label,
+    hint: 'the open-source Bootstrap framework, its CSS unmodified',
+    flags: {material: false, carbon: false, bootstrap: true},
   },
 ];
 

@@ -100,14 +100,14 @@ export default class SpyneFilePrompt {
     const {template} = await prompt(templatePrompt());
 
     // The shell's follow-up: which design.
-    const {material, carbon} = template === MATERIAL.template
+    const {material, carbon, bootstrap} = template === MATERIAL.template
         ? designFlags((await prompt(designPrompt())).design)
         : designFlags();
 
     // The shell's second follow-up, as in create-app: a site description
     // sends scaffolding through the AI generator; an empty answer keeps the
     // blank shell.
-    const sitePrompt = template === MATERIAL.template
+    const sitePrompt = template === MATERIAL.template && !bootstrap
         ? String((await prompt(sitePromptPrompt())).prompt).trim()
         : '';
 
@@ -117,6 +117,7 @@ export default class SpyneFilePrompt {
       template,
       material,
       carbon,
+      bootstrap,
       ...(sitePrompt ? {prompt: sitePrompt} : {}),
       appName,
       onProgress: createProgressReporter(),

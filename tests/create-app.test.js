@@ -7,6 +7,7 @@ import {
   applyProjectIdentity,
   createApp,
   detectSpyneProject,
+  BOOTSTRAP,
   CARBON,
   MATERIAL,
   repoFor,
@@ -412,7 +413,7 @@ describe('Material Design, the shell template in another design', () => {
     expect(question.name).to.equal('design');
     expect(question.initial).to.equal(0);
     expect(question.choices.map((choice) => choice.name)).
-        to.eql(['default', 'material', 'carbon']);
+        to.eql(['default', 'material', 'carbon', 'bootstrap']);
 
     expect(question.message).to.contain('Choose a design system');
 
@@ -430,12 +431,12 @@ describe('Material Design, the shell template in another design', () => {
   });
 
   it('should turn a chosen design into the flags createApp reads', () => {
-    expect(designFlags('default')).to.eql({material: false, carbon: false});
-    expect(designFlags('material')).to.eql({material: true, carbon: false});
-    expect(designFlags('carbon')).to.eql({material: false, carbon: true});
+    expect(designFlags('default')).to.eql({material: false, carbon: false, bootstrap: false});
+    expect(designFlags('material')).to.eql({material: true, carbon: false, bootstrap: false});
+    expect(designFlags('carbon')).to.eql({material: false, carbon: true, bootstrap: false});
     // no answer, or one that is no design, is the shell's own
-    expect(designFlags()).to.eql({material: false, carbon: false});
-    expect(designFlags('other')).to.eql({material: false, carbon: false});
+    expect(designFlags()).to.eql({material: false, carbon: false, bootstrap: false});
+    expect(designFlags('other')).to.eql({material: false, carbon: false, bootstrap: false});
   });
 
   it('should be listed in the command help', () => {
@@ -597,4 +598,108 @@ describe('Carbon-based, the shell template in a third design', () => {
         to.contain('Design: Carbon-based');
   });
 
+});
+
+describe('Bootstrap, the shell template in a fourth design', () => {
+  const ENV_KEYS = [
+    'SPYNE_CLI_SHELL_REPO',
+    'SPYNE_CLI_SHELL_MATERIAL_REPO',
+    'SPYNE_CLI_SHELL_CARBON_REPO',
+    'SPYNE_CLI_SHELL_BOOTSTRAP_REPO',
+  ];
+  let saved;
+
+  beforeEach(() => {
+    saved = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
+    ENV_KEYS.forEach((k) => delete process.env[k]);
+  });
+
+  afterEach(() => {
+    ENV_KEYS.forEach((k) => {
+      if (saved[k] === undefined) delete process.env[k];
+      else process.env[k] = saved[k];
+    });
+  });
+
+  const rejected = (args) => createApp({
+    appName: `spyne-cli-test-no-such-dir-${Date.now()}`,
+    install: false,
+    git: false,
+    ...args,
+  });
+
+  it('should clone the Bootstrap repo for the shell template when asked', () => {
+    expect(BOOTSTRAP.repo).
+        to.equal('https://github.com/spynejs/application-shell-bootstrap.git');
+    expect(BOOTSTRAP.template).to.equal('shell');
+    expect(repoFor('shell', {bootstrap: true})).to.equal(BOOTSTRAP.repo);
+    // Unless asked, each of the others is itself.
+    expect(repoFor('shell')).to.equal(TEMPLATES.shell.repo);
+    expect(repoFor('shell', {material: true})).to.equal(MATERIAL.repo);
+    expect(repoFor('shell', {carbon: true})).to.equal(CARBON.repo);
+  });
+
+  it('should honor an env override of its repo', () => {
+    process.env.SPYNE_CLI_SHELL_BOOTSTRAP_REPO = 'https://example.com/bs.git';
+    expect(repoFor('shell', {bootstrap: true})).
+        to.equal('https://example.com/bs.git');
+    expect(repoFor('shell')).to.equal(TEMPLATES.shell.repo);
+  });
+
+  it('should not exist for the starter template', async () => {
+    expect(repoFor('starter', {bootstrap: true})).
+        to.equal(TEMPLATES.starter.repo);
+    // Rejected before the network is touched.
+    const result = await rejected({template: 'starter', bootstrap: true});
+    expect(result.ok).to.equal(false);
+    expect(result.error.code).to.equal('BOOTSTRAP_UNSUPPORTED');
+  });
+
+  it('should not be combined with another design', async () => {
+    for (const other of ['material', 'carbon']) {
+      const result = await rejected(
+          {template: 'shell', bootstrap: true, [other]: true});
+      expect(result.ok).to.equal(false);
+      expect(result.error.code).to.equal('DESIGN_CONFLICT');
+      expect(result.error.message).to.contain('--bootstrap');
+    }
+  });
+
+  it('should not take a site description, and say why', async () => {
+    // Rejected before the generator is called.
+    const result = await rejected(
+        {template: 'shell', bootstrap: true, prompt: 'a bakery'});
+    expect(result.ok).to.equal(false);
+    expect(result.error.code).to.equal('BOOTSTRAP_PROMPT_UNSUPPORTED');
+    expect(result.error.message).to.contain('not generated in Bootstrap yet');
+  });
+
+  it('should be a flag that is off unless given', () => {
+    const off = parseArgs(['create-app', 'my-app']);
+    expect(off.args.bootstrap).to.equal(false);
+    expect(off.provided.has('bootstrap')).to.equal(false);
+
+    const on = parseArgs(['create-app', 'my-app', '--bootstrap']);
+    expect(on.args.bootstrap).to.equal(true);
+    expect(on.provided.has('bootstrap')).to.equal(true);
+    expect(on.errors).to.eql([]);
+  });
+
+  it('should be the fourth of the designs offered', () => {
+    const choices = designChoices();
+    expect(choices.map((choice) => choice.name)[3]).to.equal('bootstrap');
+    expect(choices[3].message).to.contain('Bootstrap 5');
+    expect(designFlags('bootstrap')).
+        to.eql({material: false, carbon: false, bootstrap: true});
+  });
+
+  it('should be listed in the command help, and named in the result', () => {
+    expect(renderCommandHelp(getCommand('create-app'))).
+        to.contain('--bootstrap');
+    const base = {
+      appName: 'a', path: '/tmp/a', template: 'shell', nextSteps: [],
+    };
+    expect(renderAppResult({...base, design: 'bootstrap'})).
+        to.contain('Design: Bootstrap 5');
+  });
 });
