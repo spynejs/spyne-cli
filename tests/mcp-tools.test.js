@@ -131,6 +131,11 @@ describe('mcp tools', () => {
       expect(matches[0].text).to.include('Signature');
     });
 
+    it('puts the method asked for before one whose name holds it', () => {
+      const {matches} = searchDocs({query: 'appendView'});
+      expect(matches[0].section).to.match(/ViewStream\.appendView$/);
+    });
+
     it('keeps the limit between 1 and 20', () => {
       expect(searchDocs({query: 'channel', limit: 2}).matches).
           to.have.length(2);

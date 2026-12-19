@@ -138,6 +138,7 @@ export const rank = (entries, query, limit) => {
       map((entry) => {
         const title = entry.title.toLowerCase();
         const body = entry.body.toLowerCase();
+        const titleWords = new Set(words(title));
         // The query whole, in a title: a name asked for by name.
         let score = title.includes(phrase) ? 200 : 0;
         let matched = 0;
@@ -145,7 +146,9 @@ export const rank = (entries, query, limit) => {
           const inTitle = countOf(title, term);
           const inBody = Math.min(countOf(body, term), 5);
           if (inTitle || inBody) matched += 1;
-          score += inTitle * 10 + inBody;
+          // A title word that is the term, not one that only holds it:
+          // "appendView" asked for is not "appendViewAfter".
+          score += inTitle * 10 + inBody + (titleWords.has(term) ? 20 : 0);
         }
         return {entry, score: score + (matched === terms.length ? 100 : 0)};
       }).
