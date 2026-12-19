@@ -1,0 +1,355 @@
+{
+  "components": {
+    "carbon": {
+      "source": {
+        "file": "AGENTS.md",
+        "heading": "What the app has",
+        "commit": "6fe881f"
+      },
+      "components": [
+        {
+          "name": "Button",
+          "use": "a `button` key beside a call to action's `ctaText` (below)"
+        },
+        {
+          "name": "Button group",
+          "use": "an element of the class `spyne-button-group` that holds radio buttons, for one choice of several, or checkboxes, for several things each on or off, each in a `<label class=\"spyne-button-group__button\">` (below, \"In a view\"). It is a connected button group: one shape cut into buttons, where a segmented button once stood"
+        },
+        {
+          "name": "Card",
+          "use": "a page's sub-pages are drawn as cards; a card has no keys of its own"
+        },
+        {
+          "name": "Text field",
+          "use": "an entry of the contact form's `formFields` (below); anywhere else, any `<input>` or `<textarea>` in a template. It is the theme's text field, or its second kind where what holds it asks for one and the theme has one; a date or a time is a text field of that type; it can have supporting text and an icon at its start or its end"
+        },
+        {
+          "name": "Select",
+          "use": "in the contact form, an entry of `formFields` with `kind: \"select\"` (below); anywhere else, the browser's own `<select>` in a template. The field is the theme's text field; the list that opens is the device's own"
+        },
+        {
+          "name": "Date field, date picker",
+          "use": "in the contact form, an entry of `formFields` with `kind: \"date-picker\"` (below): a field that shows a date, with a calendar to choose it from. In a view of your own, the view `DateFieldView` put where the field's control goes (below, \"In a view\"). A date typed into the browser's own date field is a text field with `attrType: \"date\"`, as before"
+        },
+        {
+          "name": "Slider",
+          "use": "in the contact form, an entry of `formFields` with `kind: \"slider\"` (below); anywhere else, the browser's own `<input type=\"range\">` in a view that says where its handle is (below, \"In a view\")"
+        },
+        {
+          "name": "Icon button",
+          "use": "the class `spyne-icon-button` on a `<button>` or an `<a>` that holds one icon and no words, with `spyne-icon-button--filled`, `spyne-icon-button--tonal` or `spyne-icon-button--outlined` for the three other styles (below, \"In a view\")"
+        },
+        {
+          "name": "Chips",
+          "use": "`spyne-chip` on a `<button>` or an `<a>` for an assist chip, which does one thing; `spyne-chip spyne-chip--filter` on a `<label>` that holds a checkbox for a filter chip, which is on or off; `spyne-chips` on what holds a set (below, \"In a view\")"
+        },
+        {
+          "name": "Progress",
+          "use": "the browser's own `<progress>` for a line, with a `value` or with none; the class `spyne-progress-circular` on an element with `role=\"progressbar\"` for a ring (below, \"In a view\"). Nothing in the app shows one by itself"
+        },
+        {
+          "name": "Accordion",
+          "use": "a page item drawn from `faq-accordion.tmpl.html` (below): a FAQ whose rows open; anywhere else, the browser's own `<details>` in an element of the class `spyne-accordion`"
+        },
+        {
+          "name": "Table",
+          "use": "a page item drawn from `table.tmpl.html` (below); anywhere else, a `<table class=\"spyne-table\">` in an element of the class `spyne-table-scroll`"
+        },
+        {
+          "name": "Carousel",
+          "use": "a page item drawn from `carousel.tmpl.html` (below): a row of pictures that scrolls sideways and comes to rest on each, with a chip that shows them all at once"
+        },
+        {
+          "name": "Dialog",
+          "use": "a view sends `CHANNEL_TEMPLATE_UI_DIALOG_REQUEST` with a headline, a text and the words of one or two buttons, and hears the answer on `CHANNEL_TEMPLATE_UI_DIALOG_ANSWER_EVENT` (below, \"In a view\"). It is the browser's own `<dialog>`: the focus stays inside it and the page behind is closed"
+        },
+        {
+          "name": "Menu",
+          "use": "an element of the class `spyne-menu` with the attribute `popover`, and a button that names it in `popovertarget` (below, \"In a view\"). It is the browser's own popover; the view that holds it says where it stands"
+        },
+        {
+          "name": "Sheet",
+          "use": "a `<dialog>` of the class `spyne-sheet`, with `spyne-sheet--bottom` or `spyne-sheet--side`, written in the template of the view that holds it, and anything marked `data-sheet` to open it (below, \"In a view\"). It is the browser's own `<dialog>`, opened as a modal: the focus stays inside it and the page behind is closed. A page item that holds one asks for `\"viewClass\": \"SheetsView\"`"
+        },
+        {
+          "name": "Checkbox, radio button, switch",
+          "use": "in the contact form, an entry of `formFields` with a `kind` (below); anywhere else, the browser's own control written in a template (below, \"In a view\"). The control's type is what draws it: no class asks for the theme's drawing"
+        },
+        {
+          "name": "List, divider",
+          "use": "a page item drawn from `timetable.tmpl.html` or `price-list.tmpl.html`: each of its `rows` or `items` is a list item; no keys of its own"
+        },
+        {
+          "name": "Tabs",
+          "use": "lists of one kind (price lists, or timetables) that are next to each other on a page and give the same `tabGroup` (below): a row of tabs over them, and one list shown at a time"
+        },
+        {
+          "name": "Icon",
+          "use": "an `icon` key beside an item's words, in a page item drawn from `icon-grid.tmpl.html` (below)"
+        },
+        {
+          "name": "Snackbar",
+          "use": "a view sends `CHANNEL_TEMPLATE_UI_SNACKBAR_REQUEST` with `{ message }`. With `actionLabel` and `name` beside the message it has one action, such as \"Undo\", and the view hears the press on `CHANNEL_TEMPLATE_UI_SNACKBAR_ACTION_EVENT` (below, \"In a view\")"
+        },
+        {
+          "name": "FAB",
+          "use": "the key `fab` at the root of the model (below): one floating action button, at the bottom of every page once the page is scrolled, leading to the app's contact page"
+        },
+        {
+          "name": "Tooltip",
+          "use": "a control that shows no words asks for one in its markup, with `data-tooltip=\"true\"` beside its `aria-label` (below): the label is shown under the control, to a pointer that rests on it and to the keyboard's focus; the menu button and the light and dark switch have one"
+        },
+        {
+          "name": "Badge",
+          "use": "a dot or a short count on a destination: a top-level page asks with `navBadge` and `navBadgeLabel` (below). On an icon anywhere else, the class `spyne-badge` on a `<span>` beside the icon, the two in an element of the class `spyne-badged` (below, \"In a view\")"
+        },
+        {
+          "name": "Search",
+          "use": "the key `search` at the root of the model (below): a button at the end of the app bar opens the search view, which finds a page of the app by the words on it, as they are typed. A search bar in a page is a page item drawn from `search-bar.tmpl.html` with `\"viewClass\": \"SearchBarView\"` (below)"
+        },
+        {
+          "name": "Top app bar",
+          "use": "it is the app's header; its title is the model's `text.header`; under 840px it holds the menu button, the title and the light and dark switch"
+        },
+        {
+          "name": "Navigation drawer",
+          "use": "its links are the routes in `src/index.js`; it is there in a window under 840px"
+        },
+        {
+          "name": "Navigation bar",
+          "use": "its destinations are the top-level routes in `src/index.js`; it is there in a window under 600px, for an app with three to five of them; a top-level page gives its destination an icon and a label with `navIcon` and `navLabel` (below)"
+        },
+        {
+          "name": "Navigation rail",
+          "use": "the same destinations, down the leading edge of a window from 600 to 839px, for an app with three to seven of them; it has no keys of its own"
+        },
+        {
+          "name": "Footer",
+          "use": "it is the app's footer; its one line of words is the model's `text.footer`. The key `footer` at the root of the model (below) puts links over that line: columns of them, each under a title, and one row for the site's pages elsewhere"
+        },
+        {
+          "name": "Skip link",
+          "use": "every app has it; nothing asks for it. It is the first thing the keyboard reaches and is not seen until then; a press on it gives the focus to the page's content. Its words are the model's `text.skipLink` (below)"
+        },
+        {
+          "name": "Page transitions",
+          "use": "one page fades out and the next fades in; the kind of move is named from the route (`top-level`, `forward`, `backward`) and decides where the window is put"
+        },
+        {
+          "name": "Press, reduced motion, breakpoints",
+          "use": "every app has them; nothing asks for them. A press is a flat layer that fades in (`_press.scss`)"
+        }
+      ]
+    },
+    "material": {
+      "source": {
+        "file": "AGENTS.md",
+        "heading": "What the template has",
+        "commit": "f2bacec"
+      },
+      "components": [
+        {
+          "name": "Button",
+          "use": "a `button` key beside a call to action's `ctaText` (below)"
+        },
+        {
+          "name": "Button group",
+          "use": "an element of the class `button-group` that holds radio buttons, for one choice of several, or checkboxes, for several things each on or off, each in a `<label class=\"button-group__button\">` (below, \"In a view\"). It is Material's connected button group, which has taken the place of the segmented button"
+        },
+        {
+          "name": "Card",
+          "use": "a page's sub-pages are drawn as cards; a card has no keys of its own"
+        },
+        {
+          "name": "Text field",
+          "use": "an entry of the contact form's `formFields` (below); anywhere else, any `<input>` or `<textarea>` in a template. It is Material's outlined field, or the filled one where what holds it says so; a date or a time is a text field of that type; it can have supporting text and an icon at its start or its end"
+        },
+        {
+          "name": "Select",
+          "use": "in the contact form, an entry of `formFields` with `kind: \"select\"` (below); anywhere else, the browser's own `<select>` in a template. The field is Material's; the list that opens is the device's own"
+        },
+        {
+          "name": "Date field, date picker",
+          "use": "in the contact form, an entry of `formFields` with `kind: \"date-picker\"` (below): a field that shows a date, with Material's calendar to choose it from. In a view of your own, the view `MaterialDateFieldView` put where the field's control goes (below, \"In a view\"). A date typed into the browser's own date field is a text field with `attrType: \"date\"`, as before"
+        },
+        {
+          "name": "Slider",
+          "use": "in the contact form, an entry of `formFields` with `kind: \"slider\"` (below); anywhere else, the browser's own `<input type=\"range\">` in a view that says where its handle is (below, \"In a view\")"
+        },
+        {
+          "name": "Icon button",
+          "use": "the class `icon-button` on a `<button>` or an `<a>` that holds one icon and no words, with `icon-button--filled`, `icon-button--tonal` or `icon-button--outlined` for the three other styles (below, \"In a view\")"
+        },
+        {
+          "name": "Chips",
+          "use": "`chip` on a `<button>` or an `<a>` for an assist chip, which does one thing; `chip chip--filter` on a `<label>` that holds a checkbox for a filter chip, which is on or off; `chips` on what holds a set (below, \"In a view\")"
+        },
+        {
+          "name": "Progress",
+          "use": "the browser's own `<progress>` for a line, with a `value` or with none; the class `progress-circular` on an element with `role=\"progressbar\"` for a ring (below, \"In a view\"). Nothing in the app shows one by itself"
+        },
+        {
+          "name": "Accordion",
+          "use": "a page item drawn from `faq-accordion.tmpl.html` (below): a FAQ whose rows open; anywhere else, the browser's own `<details>` in an element of the class `accordion`"
+        },
+        {
+          "name": "Table",
+          "use": "a page item drawn from `table.tmpl.html` (below); anywhere else, a `<table class=\"table\">` in an element of the class `table-scroll`"
+        },
+        {
+          "name": "Carousel",
+          "use": "a page item drawn from `carousel.tmpl.html` (below): a row of pictures that scrolls sideways and comes to rest on each, with a chip that shows them all at once"
+        },
+        {
+          "name": "Dialog",
+          "use": "a view sends `CHANNEL_MATERIAL_DIALOG_REQUEST` with a headline, a text and the words of one or two buttons, and hears the answer on `CHANNEL_MATERIAL_DIALOG_ANSWER_EVENT` (below, \"In a view\"). It is the browser's own `<dialog>`: the focus stays inside it and the page behind is closed"
+        },
+        {
+          "name": "Menu",
+          "use": "an element of the class `menu` with the attribute `popover`, and a button that names it in `popovertarget` (below, \"In a view\"). It is the browser's own popover; the view that holds it says where it stands"
+        },
+        {
+          "name": "Sheet",
+          "use": "a `<dialog>` of the class `sheet`, with `sheet--bottom` or `sheet--side`, written in the template of the view that holds it, and anything marked `data-sheet` to open it (below, \"In a view\"). It is the browser's own `<dialog>`, opened as a modal: the focus stays inside it and the page behind is closed. A page item that holds one asks for `\"viewClass\": \"SheetsView\"`"
+        },
+        {
+          "name": "Checkbox, radio button, switch",
+          "use": "in the contact form, an entry of `formFields` with a `kind` (below); anywhere else, the browser's own control written in a template (below, \"In a view\"). The control's type is what draws it: no class asks for Material's"
+        },
+        {
+          "name": "List, divider",
+          "use": "a page item drawn from `timetable.tmpl.html` or `price-list.tmpl.html`: each of its `rows` or `items` is a list item; no keys of its own"
+        },
+        {
+          "name": "Tabs",
+          "use": "lists of one kind (price lists, or timetables) that are next to each other on a page and give the same `tabGroup` (below): a row of tabs over them, and one list shown at a time"
+        },
+        {
+          "name": "Icon",
+          "use": "an `icon` key beside an item's words, in a page item drawn from `icon-grid.tmpl.html` (below)"
+        },
+        {
+          "name": "Snackbar",
+          "use": "a view sends `CHANNEL_MATERIAL_SNACKBAR_REQUEST` with `{ message }`. With `actionLabel` and `name` beside the message it has one action, such as \"Undo\", and the view hears the press on `CHANNEL_MATERIAL_SNACKBAR_ACTION_EVENT` (below, \"In a view\")"
+        },
+        {
+          "name": "FAB",
+          "use": "the key `fab` at the root of the model (below): one floating action button, at the bottom of every page once the page is scrolled, leading to the app's contact page"
+        },
+        {
+          "name": "Tooltip",
+          "use": "a control that shows no words asks for one in its markup, with `data-tooltip=\"true\"` beside its `aria-label` (below): the label is shown under the control, to a pointer that rests on it and to the keyboard's focus; the menu button and the light and dark switch have one"
+        },
+        {
+          "name": "Badge",
+          "use": "a dot or a short count on a destination: a top-level page asks with `navBadge` and `navBadgeLabel` (below). On an icon anywhere else, the class `badge` on a `<span>` beside the icon, the two in an element of the class `badged` (below, \"In a view\")"
+        },
+        {
+          "name": "Search",
+          "use": "the key `search` at the root of the model (below): a button at the end of the app bar opens Material's search view, which finds a page of the app by the words on it, as they are typed. A search bar in a page is a page item drawn from `search-bar.tmpl.html` with `\"viewClass\": \"SearchBarView\"` (below)"
+        },
+        {
+          "name": "Top app bar",
+          "use": "it is the app's header; its title is the model's `text.header`; under 840px it holds the menu button, the title and the light and dark switch"
+        },
+        {
+          "name": "Navigation drawer",
+          "use": "its links are the routes in `src/index.js`; it is there in a window under 840px"
+        },
+        {
+          "name": "Navigation bar",
+          "use": "its destinations are the top-level routes in `src/index.js`; it is there in a window under 600px, for an app with three to five of them; a top-level page gives its destination an icon and a label with `navIcon` and `navLabel` (below)"
+        },
+        {
+          "name": "Navigation rail",
+          "use": "the same destinations, down the leading edge of a window from 600 to 839px, for an app with three to seven of them; it has no keys of its own"
+        },
+        {
+          "name": "Footer",
+          "use": "it is the app's footer; its one line of words is the model's `text.footer`. The key `footer` at the root of the model (below) puts links over that line: columns of them, each under a title, and one row for the site's pages elsewhere"
+        },
+        {
+          "name": "Skip link",
+          "use": "every app has it; nothing asks for it. It is the first thing the keyboard reaches and is not seen until then; a press on it gives the focus to the page's content. Its words are the model's `text.skipLink` (below)"
+        },
+        {
+          "name": "Page transitions",
+          "use": "named from the route: `top-level`, `forward`, `backward`, `container-transform`"
+        },
+        {
+          "name": "Ripple, reduced motion, breakpoints",
+          "use": "every app has them; nothing asks for them"
+        }
+      ]
+    },
+    "bootstrap": {
+      "source": {
+        "file": "AGENTS.md",
+        "heading": "What behaves, and where it is made",
+        "commit": "7e81db6"
+      },
+      "components": [
+        {
+          "name": "Alert",
+          "markup": "`data-bs-dismiss=\"alert\"`",
+          "channelRequests": "`CHANNEL_BOOTSTRAP_ALERT_CLOSE_REQUEST { target }`"
+        },
+        {
+          "name": "Button toggle",
+          "markup": "`data-bs-toggle=\"button\"`",
+          "channelRequests": "`CHANNEL_BOOTSTRAP_BUTTON_TOGGLE_REQUEST { target }`"
+        },
+        {
+          "name": "Carousel",
+          "markup": "`.carousel`, with `data-bs-slide`, `data-bs-slide-to`, `data-bs-ride`",
+          "channelRequests": "`CHANNEL_BOOTSTRAP_CAROUSEL_NEXT_REQUEST`, `…_PREV_REQUEST`, `…_TO_REQUEST { target, index }`, `…_PAUSE_REQUEST`, `…_CYCLE_REQUEST`"
+        },
+        {
+          "name": "Collapse, accordion",
+          "markup": "`data-bs-toggle=\"collapse\"`, with `data-bs-parent` for an accordion",
+          "channelRequests": "`CHANNEL_BOOTSTRAP_COLLAPSE_SHOW_REQUEST`, `…_HIDE_REQUEST`, `…_TOGGLE_REQUEST { target }`"
+        },
+        {
+          "name": "Dropdown",
+          "markup": "`data-bs-toggle=\"dropdown\"`",
+          "channelRequests": "`CHANNEL_BOOTSTRAP_DROPDOWN_SHOW_REQUEST`, `…_HIDE_REQUEST { target }`"
+        },
+        {
+          "name": "Modal",
+          "markup": "`data-bs-toggle=\"modal\"`, `data-bs-dismiss=\"modal\"`",
+          "channelRequests": "`CHANNEL_BOOTSTRAP_MODAL_SHOW_REQUEST { target, backdrop, keyboard, focus }`, `…_HIDE_REQUEST { target }`"
+        },
+        {
+          "name": "Navbar",
+          "markup": "its toggler is a collapse or an offcanvas",
+          "channelRequests": "as those"
+        },
+        {
+          "name": "Offcanvas",
+          "markup": "`data-bs-toggle=\"offcanvas\"`, `data-bs-dismiss=\"offcanvas\"`",
+          "channelRequests": "`CHANNEL_BOOTSTRAP_OFFCANVAS_SHOW_REQUEST { target, backdrop, keyboard, scroll }`, `…_HIDE_REQUEST { target }`"
+        },
+        {
+          "name": "Scrollspy",
+          "markup": "`data-bs-spy=\"scroll\"`",
+          "channelRequests": "`CHANNEL_BOOTSTRAP_SCROLLSPY_REFRESH_REQUEST { target }`"
+        },
+        {
+          "name": "Tabs, pills, list tabs",
+          "markup": "`data-bs-toggle=\"tab\"`, `\"pill\"`, `\"list\"`",
+          "channelRequests": "`CHANNEL_BOOTSTRAP_TAB_SHOW_REQUEST { target }`"
+        },
+        {
+          "name": "Toast",
+          "markup": "nothing: a toast is always asked for",
+          "channelRequests": "`CHANNEL_BOOTSTRAP_TOAST_SHOW_REQUEST { target, autohide, delay }`, `…_HIDE_REQUEST { target }`"
+        },
+        {
+          "name": "Tooltip, popover",
+          "markup": "`data-bs-toggle=\"tooltip\"`, `\"popover\"`",
+          "channelRequests": "`CHANNEL_BOOTSTRAP_TIP_SHOW_REQUEST { target }`, or with no element of Bootstrap's `{ owner, reference, kind, title, content, placement }`; `…_TIP_HIDE_REQUEST`"
+        }
+      ]
+    }
+  }
+}

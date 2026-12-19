@@ -8,6 +8,7 @@ import enquirer from 'enquirer';
 import {SpyneCliUI} from './src/ui.js';
 import SpyneFilePrompt from './src/spyne-file-prompt.js';
 import {parseArgs, validateArgs} from './src/cli/args.js';
+import {MCP_COMMAND, parseMcpArgs, renderMcpHelp} from './src/mcp/cli.js';
 import {
   appNamePrompt,
   createProgressReporter,
@@ -28,7 +29,33 @@ const {version} = JSON.parse(
 
 const EXIT = {ok: 0, usage: 2, failed: 1};
 
-const parsed = parseArgs(process.argv.slice(2));
+// The MCP server owns stdout from here on, so it is started before anything
+// else can print. Its modules are loaded only when it is asked for.
+const isMcp = process.argv[2] === MCP_COMMAND;
+
+if (isMcp) {
+  const mcp = parseMcpArgs(process.argv.slice(3));
+  if (mcp.errors.length) {
+    console.error(renderError(mcp.errors[0]));
+    console.error(renderMcpHelp());
+    process.exit(EXIT.usage);
+  }
+  if (mcp.help) {
+    console.log(renderMcpHelp());
+    process.exit(EXIT.ok);
+  }
+  try {
+    const {startServer} = await import('./src/mcp/server.js');
+    await startServer({root: mcp.root, readOnly: mcp.readOnly});
+  } catch (err) {
+    console.error(renderError({message: err.message}));
+    process.exit(EXIT.failed);
+  }
+}
+
+const parsed = isMcp
+    ? {globals: {}, errors: []}
+    : parseArgs(process.argv.slice(2));
 const {command, commandName, alias, args, provided, globals, errors} = parsed;
 
 // --json implies machine consumption; a non-TTY stdin means nothing can answer
@@ -71,8 +98,11 @@ if (globals.help || (commandName && !command)) {
   process.exit(unknown ? EXIT.usage : EXIT.ok);
 }
 
-// Bare invocation keeps the 0.6.8 front door: banner, then the picker.
-if (!commandName) {
+if (isMcp) {
+  // The server is running; stdin keeps the process alive until the client
+  // closes it.
+} else if (!commandName) {
+  // Bare invocation keeps the 0.6.8 front door: banner, then the picker.
   clear();
   SpyneCliUI.title();
   new SpyneFilePrompt().startPrompt().catch((err) => {

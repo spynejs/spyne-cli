@@ -5,6 +5,7 @@ import c from 'ansi-colors';
 import ora from 'ora';
 import {generatePromptOutput} from '../templates/generate-prompt-output.js';
 import {commands} from '../registry.js';
+import {MCP_COMMAND, MCP_SUMMARY} from '../mcp/cli.js';
 import {BOOTSTRAP, CARBON, MATERIAL, TEMPLATES} from '../core/create-app.js';
 
 /**
@@ -262,6 +263,7 @@ export const renderHelp = (version) => {
     '',
     '  Commands:',
     ...commands.map((cmd) => `    ${cmd.name.padEnd(20)} ${cmd.summary}`),
+    `    ${MCP_COMMAND.padEnd(20)} ${MCP_SUMMARY}`,
     '',
     '  Templates (create-app):',
     templateList,
