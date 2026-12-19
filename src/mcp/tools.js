@@ -3,7 +3,7 @@
 //
 // Every function here reads and none writes. They read three things: the
 // SpyneJS Grammar (the project's installed copy, or the one this CLI depends
-// on), and the two files in ./data that scripts/sync-mcp-data.mjs builds.
+// on), and the two files in ./data: a copy of the reference, and the design systems' components.
 
 import fs from 'node:fs';
 import path from 'node:path';

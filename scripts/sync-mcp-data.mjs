@@ -1,18 +1,19 @@
 #!/usr/bin/env node
-// Rebuilds the two data files the MCP server reads from src/mcp/data/:
-//
-//   reference.md          the SpyneJS reference, as markdown
-//   design-systems.json   each design's components, from its template's AGENTS.md
-//
-// Both are copies. Run this when a source changes, and commit the result.
+// Rebuilds src/mcp/data/design-systems.json: each design's components, from
+// the table in its template's AGENTS.md. The templates are public
+// repositories; give this a checkout of each.
 //
 //   node scripts/sync-mcp-data.mjs \
-//     --reference <path to REFERENCE.md> \
 //     --carbon <checkout of application-shell-templates> \
 //     --material <checkout of application-shell-material> \
 //     --bootstrap <checkout of application-shell-bootstrap>
 //
-// An argument left out leaves that part of the data as it is.
+// A design left out stays as it is. Commit the result.
+//
+// src/mcp/data/reference.md is not this script's business. It is a copy of
+// the SpyneJS reference, replaced by hand when the reference changes. Nothing
+// in this repository fetches it, and nothing here reads from a repository
+// that is not public.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,6 +48,13 @@ const COLUMNS = {
   bootstrap: ['name', 'markup', 'channelRequests'],
 };
 
+const unknown = Object.keys(args).filter((name) => !(name in TABLES));
+if (unknown.length) {
+  console.error(`Unknown option "--${unknown[0]}". ` +
+      `Expected: ${Object.keys(TABLES).map((n) => `--${n}`).join(', ')}.`);
+  process.exit(2);
+}
+
 const commitOf = (dir) => {
   try {
     return execFileSync('git', ['rev-parse', '--short', 'HEAD'],
@@ -76,17 +84,6 @@ const readTable = (agentsPath, heading) => {
   // rows[0] is the header and rows[1] the rule under it.
   return rows.slice(2);
 };
-
-if (args.reference) {
-  const source = fs.readFileSync(args.reference, 'utf8');
-  // The reference opens with an introduction to the framework, which is not
-  // reference material. It goes, with its line in the contents.
-  const withoutIntro = source.
-      replace(/^## documentation\n[\s\S]*?(?=^## )/m, '').
-      replace(/^- \[documentation\]\(#documentation\)\n/m, '');
-  fs.writeFileSync(path.join(dataDir, 'reference.md'), withoutIntro);
-  console.log(`reference.md: ${withoutIntro.split('\n').length} lines`);
-}
 
 const designsPath = path.join(dataDir, 'design-systems.json');
 const designs = fs.existsSync(designsPath)
