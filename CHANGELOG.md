@@ -1,0 +1,20 @@
+# Changelog
+
+## 0.12.1 (2026-12-20)
+
+### Fixed
+
+- `run_checks`: a check that runs past its time limit is stopped together with the script it started. On Linux, 0.12.0 stopped `npm` alone, the script kept running, and the tool did not return.
+
+## 0.12.0 (2026-12-20)
+
+### Added
+
+- `spyne-cli mcp` starts a Model Context Protocol server on stdio, with seven tools: `get_grammar`, `search_docs`, `find_examples`, `list_design_systems`, `list_components`, `run_checks` and `create_app`.
+- `--root <dir>` names the directory the tools work in. `--read-only` leaves out `create_app`.
+- `server.json` and `mcpName`, for the MCP Registry listing `io.github.spynejs/spyne-cli`, and a workflow that publishes the listing when a version tag is pushed.
+- `create-app` takes a `cwd` argument when called as a function.
+
+### Changed
+
+- New dependencies: `@modelcontextprotocol/server`, `@spynejs/grammar` and `zod`.
