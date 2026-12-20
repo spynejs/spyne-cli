@@ -413,6 +413,21 @@ describe('mcp tools', () => {
       expect(result.checks[0].output).to.match(/Stopped after/);
     }).timeout(30000);
 
+    it('stops the script a check started, not only npm', async () => {
+      const pidFile = path.join(base, 'slow-pid');
+      project('slow-tree', {
+        lint: `node -e "require('fs').writeFileSync(` +
+            `'${pidFile}', String(process.pid)); setTimeout(() => {}, 60000)"`,
+      });
+      const started = Date.now();
+      await runChecks(
+          {root: base, project: 'slow-tree', checks: ['lint'], timeoutMs: 1500});
+      expect(Date.now() - started).to.be.below(8000);
+      const pid = Number(fs.readFileSync(pidFile, 'utf8'));
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(() => process.kill(pid, 0)).to.throw();
+    }).timeout(30000);
+
     it('refuses what is not an installed project, and a check it does not know',
         async () => {
           const failure = async (args) => {

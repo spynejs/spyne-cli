@@ -434,25 +434,52 @@ const tail = (text) => {
       : trimmed;
 };
 
+// A check is npm, which starts a shell, which starts the script: three
+// processes. The check runs as the leader of a process group of its own so
+// that stopping it stops all three; signalling npm alone leaves the script
+// running with the output pipes open, and the check never ends.
+const stopTree = (child, signal) => {
+  try {
+    if (process.platform === 'win32') child.kill(signal);
+    else process.kill(-child.pid, signal);
+  } catch {
+    // Already gone.
+  }
+};
+
 const npmRun = (script, cwd, timeoutMs) => new Promise((resolve) => {
   const child = spawn('npm', ['run', '--silent', script], {
     cwd,
     shell: false,
+    detached: process.platform !== 'win32',
     stdio: ['ignore', 'pipe', 'pipe'],
     env: {...process.env, CI: '1', FORCE_COLOR: '0', NO_COLOR: '1'},
   });
   let output = '';
+  let timedOut = false;
+  let settled = false;
   const collect = (chunk) => { output += chunk; };
   child.stdout.on('data', collect);
   child.stderr.on('data', collect);
-  const timer = setTimeout(() => child.kill('SIGTERM'), timeoutMs);
+  const timers = [];
   const done = (code, note = '') => {
-    clearTimeout(timer);
+    if (settled) return;
+    settled = true;
+    timers.forEach(clearTimeout);
     resolve({code, output: output + note});
   };
+  const stopped = () =>
+    done(-1, `\nStopped after ${timeoutMs / 1000} seconds.`);
+  timers.push(setTimeout(() => {
+    timedOut = true;
+    stopTree(child, 'SIGTERM');
+    // A script that ignores the first signal is killed, and the check ends
+    // whether or not its pipes ever close.
+    timers.push(setTimeout(() => stopTree(child, 'SIGKILL'), 2000));
+    timers.push(setTimeout(stopped, 4000));
+  }, timeoutMs));
   child.on('error', (err) => done(-1, `\n${err.message}`));
-  child.on('close', (code, signal) => done(code ?? -1,
-      signal ? `\nStopped after ${timeoutMs / 1000} seconds.` : ''));
+  child.on('close', (code) => (timedOut ? stopped() : done(code ?? -1)));
 });
 
 const readJson = (file) => {
