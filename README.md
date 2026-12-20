@@ -221,8 +221,10 @@ arguments `-y`, `spyne-cli`, `mcp`. A file for each of Cursor, VS Code, Kiro,
 Gemini CLI, Codex and OpenCode, and the SpyneJS agent skills, are at
 https://github.com/spynejs/skills.
 
-Tested with Claude Code 2.1.353 on 2026-12-19. Not tested with any other
-agent.
+Tested with Claude Code 2.1.353 on 2026-12-19. In Kiro, on 2026-12-20, the
+power at https://github.com/spynejs/skills was installed and a chat called a
+tool of the server; the Kiro version was not recorded. Not tested with any
+other agent.
 
 ### Programmatic use
 
