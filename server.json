@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.spynejs/spyne-cli",
+  "title": "SpyneJS",
+  "description": "Create a SpyneJS application, read the SpyneJS Grammar and reference, and run a project's checks.",
+  "version": "0.12.0",
+  "websiteUrl": "https://spynejs.com",
+  "repository": {
+    "url": "https://github.com/spynejs/spyne-cli",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "spyne-cli",
+      "version": "0.12.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

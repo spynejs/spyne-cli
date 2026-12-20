@@ -176,6 +176,46 @@ npx spyne-cli create-app my-app -t starter --json
 
 Exit codes: `0` success, `1` the command ran and failed, `2` usage error.
 
+### MCP server
+
+`spyne-cli mcp` starts a Model Context Protocol server on stdio, for an agent
+to use:
+
+```bash
+npx -y spyne-cli mcp
+```
+
+| Tool | What it does |
+|---|---|
+| `get_grammar` | Returns the SpyneJS Grammar's `AGENTS.md` and the list of its files, or one file of it. |
+| `search_docs` | Searches the SpyneJS reference: the framework's classes and their methods. |
+| `find_examples` | Searches the Grammar's cards and records for a task or a term. |
+| `list_design_systems` | Lists the design systems `create-app` can make an application in. |
+| `list_components` | Lists the components of one design system. |
+| `run_checks` | Runs a project's own npm scripts: `test:grammar`, `lint`, `build` and `build:static`. |
+| `create_app` | Creates an application, as `create-app` does. |
+
+Options:
+
+- `--root <dir>`: the directory the tools work in. It is the working directory
+  when left out. No tool reads or writes outside it.
+- `--read-only`: leaves out `create_app`, the one tool that makes a project.
+  `run_checks` stays, and its build writes the project's `dist` folder.
+
+To add the server to an agent, give it the command above. For Claude Code:
+
+```bash
+claude mcp add --transport stdio spynejs -- npx -y spyne-cli mcp
+```
+
+For any other agent, its MCP configuration takes the command `npx` with the
+arguments `-y`, `spyne-cli`, `mcp`. A file for each of Cursor, VS Code, Kiro,
+Gemini CLI, Codex and OpenCode, and the SpyneJS agent skills, are at
+https://github.com/spynejs/skills.
+
+Tested with Claude Code 2.1.353 on 2026-12-19. Not tested with any other
+agent.
+
 ### Programmatic use
 
 The command registry is exported as data, so tooling can enumerate every
