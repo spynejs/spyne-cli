@@ -69,6 +69,14 @@ Options: `-t, --template`, `--material` for Material Design, `--carbon` for
 the Carbon-based design and `--bootstrap` for Bootstrap (all below), `--no-install` to skip dependency installation, `--no-git` to skip git
 initialisation.
 
+`npm create spyne` runs the same command, from the
+[create-spyne](https://www.npmjs.com/package/create-spyne) package. The
+options of `create-app` go after `--`:
+
+```bash
+npm create spyne my-app -- --material
+```
+
 ### Material Design
 
 The `shell` template comes in a second design:
