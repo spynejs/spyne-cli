@@ -1,18 +1,21 @@
 // What each MCP tool does, as plain functions: no protocol and no terminal
 // output. server.js registers them; the tests call them directly.
 //
-// Every function here reads and none writes. They read three things: the
-// SpyneJS Grammar (the project's installed copy, or the one this CLI depends
-// on), and the two files in ./data: a copy of the reference, and each design
-// system's components.
+// The reading tools read three things: the SpyneJS Grammar (the project's
+// installed copy, or the one this CLI depends on), and the two files in
+// ./data: a copy of the reference, and each design system's components.
+// createApp makes a directory under the root, and runChecks runs a project's
+// own npm scripts. Nothing here reaches outside the root.
 
 import fs from 'node:fs';
 import path from 'node:path';
+import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {
   BOOTSTRAP,
   CARBON,
+  createApp as scaffoldApp,
   MATERIAL,
   TEMPLATES,
 } from '../core/create-app.js';
@@ -41,6 +44,38 @@ export const resolveRoot = (root = process.cwd()) => {
     throw new ToolError(`The project root ${resolved} is not a directory.`);
   }
   return fs.realpathSync(resolved);
+};
+
+const isInside = (parent, child) =>
+  child === parent || child.startsWith(parent + path.sep);
+
+/**
+ * A project inside the root: the root itself, or a directory under it, such
+ * as an app that create_app has just made. A path that leaves the root, by
+ * `..`, by being absolute, or through a link, is refused.
+ */
+export const resolveProject = (root, project) => {
+  if (project === undefined || project === '' || project === '.') return root;
+  const resolved = path.resolve(root, String(project));
+  if (!isInside(root, resolved)) {
+    throw new ToolError(
+        `"${project}" is outside the project root. Give a directory inside ` +
+        `${root}, relative to it.`);
+  }
+  let real;
+  try {
+    real = fs.realpathSync(resolved);
+  } catch {
+    throw new ToolError(`There is no directory "${project}" in ${root}.`);
+  }
+  if (!isInside(root, real)) {
+    throw new ToolError(
+        `"${project}" leads outside the project root, and is not read.`);
+  }
+  if (!fs.statSync(real).isDirectory()) {
+    throw new ToolError(`"${project}" is not a directory.`);
+  }
+  return real;
 };
 
 // ---------------------------------------------------------------- grammar
@@ -74,8 +109,8 @@ const GRAMMAR_ENTRY = 'AGENTS.md';
  * With no path: the Grammar's AGENTS.md and the list of its files. With a
  * path: that file. Only a path the Grammar's own manifest lists is read.
  */
-export const getGrammar = ({root, path: filePath} = {}) => {
-  const {dir, source, manifest} = loadGrammar(root);
+export const getGrammar = ({root, project, path: filePath} = {}) => {
+  const {dir, source, manifest} = loadGrammar(resolveProject(root, project));
   const files = manifest.files ?? [];
   const about = {
     version: manifest.version,
@@ -230,8 +265,8 @@ const EXAMPLE = /^\*\*Example\*\*[^\n]*\n```[^\n]*\n([\s\S]*?)\n```/m;
  * worked example. A record has no code of its own: it names the cards it is
  * composed of, and those hold the examples.
  */
-export const findExamples = ({root, query, limit} = {}) => {
-  const {dir, manifest} = loadGrammar(root);
+export const findExamples = ({root, project, query, limit} = {}) => {
+  const {dir, manifest} = loadGrammar(resolveProject(root, project));
   const entries = (manifest.files ?? []).
       filter(({kind}) => kind === 'card' || kind === 'record').
       map((file) => ({
@@ -325,5 +360,188 @@ export const listComponents = ({designSystem} = {}) => {
     components: listed.components,
     detail: `An app created in this design has the full text in its ` +
         `${listed.source.file}, under "${listed.source.heading}".`,
+  };
+};
+
+// ------------------------------------------------------------- create app
+
+// One directory name: no path, no leading dot or dash.
+const APP_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+
+/**
+ * Make a new application in a directory of its own under the root. It is
+ * `spyne-cli create-app`: without a site description it copies the template;
+ * with one it asks the generator, once.
+ */
+export const createApp = async ({
+  root, appName, template, designSystem, prompt, install, git,
+} = {}) => {
+  if (!APP_NAME.test(String(appName ?? '')) || String(appName).includes('..')) {
+    throw new ToolError(
+        `"${appName}" cannot be an app's directory. Use letters, digits, ` +
+        'dots, dashes and underscores, starting with a letter or a digit.');
+  }
+  const design = designSystem ?? 'default';
+  if (!DESIGNS.some(({id}) => id === design)) {
+    throw new ToolError(
+        `"${designSystem}" is not a design system. Expected one of: ` +
+        `${DESIGNS.map(({id}) => id).join(', ')}.`);
+  }
+  const sitePrompt = prompt === undefined ? '' : String(prompt).trim();
+
+  const result = await scaffoldApp({
+    appName,
+    cwd: root,
+    template: template ?? (design === 'default' ? undefined : 'shell'),
+    material: design === 'material',
+    carbon: design === 'carbon',
+    bootstrap: design === 'bootstrap',
+    ...(sitePrompt ? {prompt: sitePrompt} : {}),
+    install: install !== false,
+    git: git !== false,
+  });
+
+  if (!result.ok) {
+    // The CLI's own error, as it is: a refusal by the generator or a reached
+    // quota is not tried again.
+    throw new ToolError(`${result.error.code}: ${result.error.message}`);
+  }
+  const {path: appPath, ...rest} = result;
+  return {
+    ...rest,
+    path: appPath,
+    project: path.relative(root, appPath),
+  };
+};
+
+// ------------------------------------------------------------- run checks
+
+const OUTPUT_CHARS = 4000;
+const STEP_TIMEOUT_MS = 5 * 60 * 1000;
+
+/** The checks, in the order they run, each by the npm script it is. */
+export const CHECKS = [
+  {id: 'grammar', script: 'test:grammar'},
+  {id: 'lint', script: 'lint'},
+  {id: 'build', script: 'build'},
+  {id: 'static', script: 'build:static'},
+];
+
+const tail = (text) => {
+  const trimmed = text.trim();
+  return trimmed.length > OUTPUT_CHARS
+      ? `[the last ${OUTPUT_CHARS} characters]\n${trimmed.slice(-OUTPUT_CHARS)}`
+      : trimmed;
+};
+
+const npmRun = (script, cwd, timeoutMs) => new Promise((resolve) => {
+  const child = spawn('npm', ['run', '--silent', script], {
+    cwd,
+    shell: false,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    env: {...process.env, CI: '1', FORCE_COLOR: '0', NO_COLOR: '1'},
+  });
+  let output = '';
+  const collect = (chunk) => { output += chunk; };
+  child.stdout.on('data', collect);
+  child.stderr.on('data', collect);
+  const timer = setTimeout(() => child.kill('SIGTERM'), timeoutMs);
+  const done = (code, note = '') => {
+    clearTimeout(timer);
+    resolve({code, output: output + note});
+  };
+  child.on('error', (err) => done(-1, `\n${err.message}`));
+  child.on('close', (code, signal) => done(code ?? -1,
+      signal ? `\nStopped after ${timeoutMs / 1000} seconds.` : ''));
+});
+
+const readJson = (file) => {
+  try {
+    return JSON.parse(readText(file));
+  } catch {
+    return null;
+  }
+};
+
+/** What the static build wrote, from the report it leaves at the root. */
+const staticSummary = (project) => {
+  const report = readJson(path.join(project, 'static-report.json'));
+  if (!report || !Array.isArray(report.pages)) return {};
+  return {
+    routes: report.pages.map(({route, complete, gaps}) => ({
+      route,
+      complete: complete === true,
+      ...(Array.isArray(gaps) && gaps.length ? {gaps} : {}),
+    })),
+  };
+};
+
+/**
+ * Run a project's own checks and say which passed. Each is one of the
+ * project's npm scripts; its output is returned as the script printed it.
+ * The static build stands in for a visit to every route: it draws each page
+ * and reports the ones it could not. It needs the site's address, and is
+ * skipped, with the reason, in a project that has not set one.
+ */
+export const runChecks = async ({
+  root, project, checks, timeoutMs = STEP_TIMEOUT_MS,
+} = {}) => {
+  const dir = resolveProject(root, project);
+  const pkg = readJson(path.join(dir, 'package.json'));
+  if (!pkg) {
+    throw new ToolError(`${dir} has no package.json: it is not a project.`);
+  }
+  if (!fs.existsSync(path.join(dir, 'node_modules'))) {
+    throw new ToolError(
+        `${dir} has no node_modules. Run "npm install" in it first.`);
+  }
+  const wanted = checks?.length ? checks : CHECKS.map(({id}) => id);
+  const unknown = wanted.find((id) => !CHECKS.some((c) => c.id === id));
+  if (unknown) {
+    throw new ToolError(
+        `"${unknown}" is not a check. Expected any of: ` +
+        `${CHECKS.map(({id}) => id).join(', ')}.`);
+  }
+
+  const model = readJson(
+      path.join(dir, 'src', 'static', 'data', 'app.model.json'));
+  const hasSiteUrl = Boolean(String(model?.site?.url ?? '').trim());
+  // build:static runs the build first, so where both are wanted and the
+  // static build can run, the build is not run a second time by itself.
+  const staticRuns = wanted.includes('static') && hasSiteUrl &&
+      Boolean(pkg.scripts?.['build:static']);
+
+  const results = [];
+  for (const check of CHECKS.filter(({id}) => wanted.includes(id))) {
+    const skip = (reason) => results.push(
+        {check: check.id, script: check.script, status: 'skipped', reason});
+    if (!pkg.scripts?.[check.script]) {
+      skip(`The project has no "${check.script}" script.`);
+      continue;
+    }
+    if (check.id === 'build' && staticRuns) {
+      skip('The static check runs the build.');
+      continue;
+    }
+    if (check.id === 'static' && !hasSiteUrl) {
+      skip('site.url is not set in src/static/data/app.model.json, and ' +
+          'the static build needs it.');
+      continue;
+    }
+    const {code, output} = await npmRun(check.script, dir, timeoutMs);
+    results.push({
+      check: check.id,
+      script: check.script,
+      status: code === 0 ? 'passed' : 'failed',
+      ...(check.id === 'static' && code === 0 ? staticSummary(dir) : {}),
+      output: tail(output),
+    });
+  }
+
+  return {
+    project: path.relative(root, dir) || '.',
+    passed: results.every(({status}) => status !== 'failed') &&
+        results.some(({status}) => status === 'passed'),
+    checks: results,
   };
 };

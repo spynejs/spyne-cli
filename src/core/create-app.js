@@ -205,6 +205,7 @@ export const detectSpyneProject = (startDir = process.cwd()) => {
  * @param {boolean} [args.bootstrap] shell template in Bootstrap (default false)
  * @param {boolean} [args.install] install dependencies (default true)
  * @param {boolean} [args.git] initialise a fresh git repo (default true)
+ * @param {string} [args.cwd] the directory the app's own is made in (default: the working directory)
  * @param {Function} [args.onProgress] ({step, status, message}) => void
  * @returns {Promise<Object>} structured result
  */
@@ -234,7 +235,7 @@ export async function createApp(args = {}) {
     };
   }
 
-  const targetDir = path.resolve(process.cwd(), appName);
+  const targetDir = path.resolve(args.cwd ?? process.cwd(), appName);
 
   if (fs.existsSync(targetDir)) {
     return {

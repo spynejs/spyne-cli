@@ -2,7 +2,9 @@ import {expect} from 'chai';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import {execFileSync} from 'child_process';
 import {
+  createApp,
   findExamples,
   getGrammar,
   listComponents,
@@ -10,7 +12,9 @@ import {
   locateGrammar,
   parseReference,
   rank,
+  resolveProject,
   resolveRoot,
+  runChecks,
   searchDocs,
   ToolError,
 } from '../src/mcp/tools.js';
@@ -193,7 +197,252 @@ describe('mcp tools', () => {
     });
   });
 
+  describe('resolveProject', () => {
+    let base;
+
+    before(() => {
+      base = fs.realpathSync(
+          fs.mkdtempSync(path.join(os.tmpdir(), 'spyne-mcp-r-')));
+      fs.mkdirSync(path.join(base, 'app'));
+      fs.writeFileSync(path.join(base, 'a-file'), '');
+      fs.symlinkSync(os.tmpdir(), path.join(base, 'way-out'));
+    });
+
+    after(() => fs.rmSync(base, {recursive: true, force: true}));
+
+    it('is the root when no project is given', () => {
+      expect(resolveProject(base)).to.equal(base);
+      expect(resolveProject(base, '.')).to.equal(base);
+    });
+
+    it('is a directory under the root', () => {
+      expect(resolveProject(base, 'app')).to.equal(path.join(base, 'app'));
+    });
+
+    it('refuses what leaves the root', () => {
+      for (const bad of ['..', '../x', 'app/../..', '/etc', os.tmpdir()]) {
+        expect(() => resolveProject(base, bad), bad).
+            to.throw(ToolError, /outside the project root/);
+      }
+    });
+
+    it('refuses a link that leads out of the root', () => {
+      expect(() => resolveProject(base, 'way-out')).
+          to.throw(ToolError, /leads outside/);
+    });
+
+    it('refuses what is not there, and what is not a directory', () => {
+      expect(() => resolveProject(base, 'nope')).to.throw(ToolError, /no dir/);
+      expect(() => resolveProject(base, 'a-file')).
+          to.throw(ToolError, /not a directory/);
+    });
+  });
+
+  describe('create_app', () => {
+    let base;
+    let templateRepo;
+    const saved = process.env.SPYNE_CLI_SHELL_REPO;
+
+    before(() => {
+      base = fs.realpathSync(
+          fs.mkdtempSync(path.join(os.tmpdir(), 'spyne-mcp-c-')));
+      // A template to clone that is on this machine: no network.
+      templateRepo = fs.mkdtempSync(path.join(os.tmpdir(), 'spyne-mcp-t-'));
+      fs.mkdirSync(path.join(templateRepo, 'src'));
+      fs.writeFileSync(path.join(templateRepo, 'package.json'),
+          JSON.stringify({name: 'template', version: '9.0.0'}));
+      fs.writeFileSync(path.join(templateRepo, 'src/index.tmpl.html'),
+          '<title>Template</title>');
+      const git = (...a) => execFileSync('git', a,
+          {cwd: templateRepo, stdio: 'ignore'});
+      git('init', '--quiet', '--initial-branch=main');
+      git('add', '.');
+      git('-c', 'user.name=t', '-c', 'user.email=t@example.com',
+          'commit', '--quiet', '-m', 'template');
+      process.env.SPYNE_CLI_SHELL_REPO = templateRepo;
+    });
+
+    after(() => {
+      if (saved === undefined) delete process.env.SPYNE_CLI_SHELL_REPO;
+      else process.env.SPYNE_CLI_SHELL_REPO = saved;
+      fs.rmSync(base, {recursive: true, force: true});
+      fs.rmSync(templateRepo, {recursive: true, force: true});
+    });
+
+    it('makes the app in a directory of its own under the root', async () => {
+      const result = await createApp(
+          {root: base, appName: 'my-app', install: false, git: false});
+      expect(result.ok).to.equal(true);
+      expect(result.project).to.equal('my-app');
+      expect(result.path).to.equal(path.join(base, 'my-app'));
+      const pkg = JSON.parse(
+          fs.readFileSync(path.join(base, 'my-app/package.json'), 'utf8'));
+      expect(pkg.name).to.equal('my-app');
+      expect(fs.existsSync(path.join(base, 'my-app/.git'))).to.equal(false);
+    });
+
+    it('returns the CLI\'s error when the directory exists', async () => {
+      let error;
+      try {
+        await createApp(
+            {root: base, appName: 'my-app', install: false, git: false});
+      } catch (err) {
+        error = err;
+      }
+      expect(error).to.be.instanceOf(ToolError);
+      expect(error.message).to.match(/^DIRECTORY_EXISTS: /);
+    });
+
+    it('refuses a name that is a path', async () => {
+      for (const bad of ['../out', 'a/b', '/abs', '.hidden', '-flag', 'a..b',
+        '', 'with space']) {
+        let error;
+        try {
+          await createApp({root: base, appName: bad, install: false});
+        } catch (err) {
+          error = err;
+        }
+        expect(error, bad).to.be.instanceOf(ToolError);
+        expect(error.message, bad).to.match(/cannot be an app's directory/);
+      }
+      expect(fs.readdirSync(base)).to.deep.equal(['my-app']);
+    });
+
+    it('refuses a design it does not know, and a description for the starter',
+        async () => {
+          let error;
+          try {
+            await createApp({root: base, appName: 'x', designSystem: 'nope'});
+          } catch (err) {
+            error = err;
+          }
+          expect(error.message).to.match(/not a design system/);
+          try {
+            await createApp({root: base, appName: 'x', template: 'starter',
+              prompt: 'a bakery', install: false});
+          } catch (err) {
+            error = err;
+          }
+          expect(error.message).to.match(/^PROMPT_UNSUPPORTED: /);
+          expect(fs.existsSync(path.join(base, 'x'))).to.equal(false);
+        });
+  });
+
+  describe('run_checks', () => {
+    let base;
+    const script = (code, says) =>
+      `node -e "console.log('${says}');process.exit(${code})"`;
+    const project = (name, scripts, model) => {
+      const dir = path.join(base, name);
+      fs.mkdirSync(path.join(dir, 'node_modules'), {recursive: true});
+      fs.mkdirSync(path.join(dir, 'src/static/data'), {recursive: true});
+      fs.writeFileSync(path.join(dir, 'package.json'),
+          JSON.stringify({name, scripts}));
+      if (model) {
+        fs.writeFileSync(path.join(dir, 'src/static/data/app.model.json'),
+            JSON.stringify(model));
+      }
+      return dir;
+    };
+
+    before(() => {
+      base = fs.realpathSync(
+          fs.mkdtempSync(path.join(os.tmpdir(), 'spyne-mcp-k-')));
+    });
+
+    after(() => fs.rmSync(base, {recursive: true, force: true}));
+
+    it('runs each check and skips the static one with no site.url',
+        async () => {
+          project('ok', {
+            'test:grammar': script(0, 'grammar fine'),
+            'lint': script(0, 'lint fine'),
+            'build': script(0, 'built'),
+            'build:static': script(1, 'must not run'),
+          }, {});
+          const result = await runChecks({root: base, project: 'ok'});
+          expect(result.project).to.equal('ok');
+          expect(result.passed).to.equal(true);
+          expect(result.checks.map((c) => `${c.check}:${c.status}`)).
+              to.deep.equal(['grammar:passed', 'lint:passed', 'build:passed',
+                'static:skipped']);
+          expect(result.checks[0].output).to.equal('grammar fine');
+          expect(result.checks[3].reason).to.match(/site\.url is not set/);
+        }).timeout(30000);
+
+    it('reports a failing check with what it printed', async () => {
+      project('bad', {
+        'test:grammar': script(0, 'fine'),
+        'lint': script(1, 'no-undef at a.js'),
+      });
+      const result = await runChecks(
+          {root: base, project: 'bad', checks: ['grammar', 'lint', 'build']});
+      expect(result.passed).to.equal(false);
+      expect(result.checks.map((c) => `${c.check}:${c.status}`)).
+          to.deep.equal(['grammar:passed', 'lint:failed', 'build:skipped']);
+      expect(result.checks[1].output).to.include('no-undef at a.js');
+    }).timeout(30000);
+
+    it('runs the static build in place of the build, and reads its report',
+        async () => {
+          const dir = project('static', {
+            'build': script(1, 'must not run'),
+            'build:static': script(0, 'static built'),
+          }, {site: {url: 'https://example.com'}});
+          fs.writeFileSync(path.join(dir, 'static-report.json'),
+              JSON.stringify({pages: [
+                {route: '/', complete: true, gaps: []},
+                {route: '/map', complete: false, gaps: ['needs a browser']},
+              ]}));
+          const result = await runChecks(
+              {root: base, project: 'static', checks: ['build', 'static']});
+          expect(result.passed).to.equal(true);
+          expect(result.checks[0]).to.include(
+              {check: 'build', status: 'skipped'});
+          expect(result.checks[1].routes).to.deep.equal([
+            {route: '/', complete: true},
+            {route: '/map', complete: false, gaps: ['needs a browser']},
+          ]);
+        }).timeout(30000);
+
+    it('stops a check that runs too long', async () => {
+      project('slow', {lint: 'node -e "setTimeout(() => {}, 60000)"'});
+      const result = await runChecks(
+          {root: base, project: 'slow', checks: ['lint'], timeoutMs: 500});
+      expect(result.checks[0].status).to.equal('failed');
+      expect(result.checks[0].output).to.match(/Stopped after/);
+    }).timeout(30000);
+
+    it('refuses what is not an installed project, and a check it does not know',
+        async () => {
+          const failure = async (args) => {
+            try {
+              await runChecks({root: base, ...args});
+            } catch (err) {
+              return err;
+            }
+            return null;
+          };
+          fs.mkdirSync(path.join(base, 'empty'));
+          expect((await failure({project: 'empty'})).message).
+              to.match(/no package\.json/);
+          fs.writeFileSync(path.join(base, 'empty/package.json'), '{}');
+          expect((await failure({project: 'empty'})).message).
+              to.match(/no node_modules/);
+          expect((await failure({project: 'ok', checks: ['nope']})).message).
+              to.match(/is not a check/);
+          expect((await failure({project: '../..'}))).
+              to.be.instanceOf(ToolError);
+        });
+  });
+
   describe('the server', () => {
+    it('keeps create_app out under --read-only, and nothing else', () => {
+      const changing = toolDefinitions.filter((t) => t.changesProject);
+      expect(changing.map((t) => t.name)).to.deep.equal(['create_app']);
+      expect(toolDefinitions.map((t) => t.name)).to.include('run_checks');
+    });
+
     it('describes every tool and marks what changes a project', () => {
       for (const tool of toolDefinitions) {
         expect(tool.name).to.match(/^[a-z_]+$/);
