@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.5 (2026-12-21)
+
+### Changed
+
+- The README names the two directories the MCP server is listed in, the MCP
+  Registry and Glama. No change to the CLI or the server.
+
 ## 0.12.4 (2026-12-21)
 
 ### Added
