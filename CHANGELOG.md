@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.4 (2026-12-21)
+
+### Added
+
+- `create-app` with a site description, and the `create_app` tool with a `prompt`, name the CLI to the generator: `spyne-cli/<version>` followed by `cli`, `mcp` or `create-spyne`. Nothing about the user, the machine or the agent is sent. The README's "What the generator is sent" says what a request carries.
+
 ## 0.12.3 (2026-12-21)
 
 ### Changed
