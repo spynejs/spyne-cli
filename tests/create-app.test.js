@@ -17,6 +17,8 @@ import {
 import {
   designUnavailable,
   generatorRequestBody,
+  clientName,
+  viaFromEnv,
   GENERATOR_WAIT_MS,
   errorFor,
   summarizePhotos,
@@ -468,6 +470,33 @@ describe('Material Design, the shell template in another design', () => {
     }
     // Other statuses are as they were.
     expect(errorFor(429, {}).code).to.equal('RATE_LIMITED');
+  });
+
+  it('should name itself and its entry point to the generator, and nothing else', () => {
+    const {client} = generatorRequestBody({sitePrompt: 'a bakery'}).options;
+    expect(client).to.match(/^spyne-cli\/\d+\.\d+\.\d+ cli$/);
+    expect(generatorRequestBody({sitePrompt: 'a bakery', via: 'mcp'}).
+        options.client).to.match(/ mcp$/);
+    expect(clientName('create-spyne')).to.match(/ create-spyne$/);
+    // an entry point it does not know is the command line
+    expect(clientName('Cursor on a laptop')).to.match(/ cli$/);
+    expect(Object.keys(generatorRequestBody({sitePrompt: 'a bakery'}).options).
+        sort()).to.eql(['client', 'waitMs']);
+  });
+
+  it('should take create-spyne\'s word for the entry point from the environment', () => {
+    const before = process.env.SPYNE_CLI_VIA;
+    try {
+      delete process.env.SPYNE_CLI_VIA;
+      expect(viaFromEnv()).to.equal('cli');
+      process.env.SPYNE_CLI_VIA = 'create-spyne';
+      expect(viaFromEnv()).to.equal('create-spyne');
+      process.env.SPYNE_CLI_VIA = 'mcp; anything';
+      expect(viaFromEnv()).to.equal('cli');
+    } finally {
+      if (before === undefined) delete process.env.SPYNE_CLI_VIA;
+      else process.env.SPYNE_CLI_VIA = before;
+    }
   });
 
   it('should tell the generator how long it will wait', () => {

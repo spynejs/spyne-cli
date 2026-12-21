@@ -146,6 +146,15 @@ the CLI's list of designs. It cannot be combined with `--material` or
 The template is an independent implementation, and is not affiliated with or
 endorsed by the Bootstrap project.
 
+### What the generator is sent
+
+Creating an app from a description (`--prompt`, or the `create_app` tool with a
+`prompt`) sends the generator three things: the description, the design asked
+for, and the name `spyne-cli/<version>` followed by `cli`, `mcp` or
+`create-spyne`, for which of the three started it. Nothing about you, your
+machine or your agent is in that name. Creating an app without a description
+contacts no service of SpyneJS, and neither does any other command or tool.
+
 ### Images in generated apps
 
 When you describe a site (`--prompt`), the generator finds matching photographs

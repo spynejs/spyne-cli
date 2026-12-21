@@ -397,6 +397,7 @@ export const createApp = async ({
     carbon: design === 'carbon',
     bootstrap: design === 'bootstrap',
     ...(sitePrompt ? {prompt: sitePrompt} : {}),
+    via: 'mcp',
     install: install !== false,
     git: git !== false,
   });

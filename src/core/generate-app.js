@@ -7,6 +7,26 @@ import fs from 'fs';
 import path from 'path';
 import {unzipSync} from 'fflate';
 
+const CLI_VERSION = JSON.parse(fs.readFileSync(
+    new URL('../../package.json', import.meta.url), 'utf-8')).version;
+
+/** The ways create-app is reached. */
+export const CLIENT_VIAS = ['cli', 'mcp', 'create-spyne'];
+
+/**
+ * The name this CLI gives the generator: its own name and version, and which
+ * of its three entry points made the request. Nothing about the user, the
+ * machine or the agent is in it.
+ *
+ * @param {string} [via] 'cli' | 'mcp' | 'create-spyne'; anything else is 'cli'
+ */
+export const clientName = (via) =>
+  `spyne-cli/${CLI_VERSION} ${CLIENT_VIAS.includes(via) ? via : 'cli'}`;
+
+/** The entry point named by create-spyne through the environment, else 'cli'. */
+export const viaFromEnv = () =>
+  (process.env.SPYNE_CLI_VIA === 'create-spyne' ? 'create-spyne' : 'cli');
+
 /**
  * Endpoint for the generator service (POST /generate). Env override mirrors
  * the template-repo override pattern; read at call time.
@@ -144,13 +164,15 @@ export const extractPackage = (zipBuffer, targetDir) => {
 export const GENERATOR_WAIT_MS = 240000;
 
 export const generatorRequestBody = (
-    {sitePrompt, material = false, carbon = false, bootstrap = false}) => ({
+    {sitePrompt, material = false, carbon = false, bootstrap = false,
+      via} = {}) => ({
   prompt: sitePrompt,
   options: {
     ...(material ? {design: 'material'} : {}),
     ...(carbon ? {design: 'carbon'} : {}),
     ...(bootstrap ? {design: 'bootstrap'} : {}),
     waitMs: GENERATOR_WAIT_MS,
+    client: clientName(via),
   },
 });
 
@@ -164,7 +186,7 @@ export const generatorRequestBody = (
  */
 export async function fetchGeneratedApp(
     {sitePrompt, targetDir, onProgress, material = false, carbon = false,
-      bootstrap = false}) {
+      bootstrap = false, via}) {
   onProgress({
     step: 'generate',
     status: 'start',
@@ -184,7 +206,8 @@ export async function fetchGeneratedApp(
             : {}),
       },
       body: JSON.stringify(
-          generatorRequestBody({sitePrompt, material, carbon, bootstrap})),
+          generatorRequestBody(
+              {sitePrompt, material, carbon, bootstrap, via})),
       signal: AbortSignal.timeout(GENERATOR_WAIT_MS),
     });
     body = await res.json().catch(() => ({}));

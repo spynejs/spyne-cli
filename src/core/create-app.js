@@ -5,7 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import {spawn} from 'child_process';
 import { simpleGit } from 'simple-git';
-import {fetchGeneratedApp} from './generate-app.js';
+import {fetchGeneratedApp, viaFromEnv} from './generate-app.js';
 
 // Template keys mirror the distinguishing suffix of their repo names:
 // spynejs/application-starter and spynejs/application-shell.
@@ -207,6 +207,7 @@ export const detectSpyneProject = (startDir = process.cwd()) => {
  * @param {boolean} [args.git] initialise a fresh git repo (default true)
  * @param {string} [args.cwd] the directory the app's own is made in (default: the working directory)
  * @param {Function} [args.onProgress] ({step, status, message}) => void
+ * @param {string} [args.via] the entry point named to the generator: 'cli' | 'mcp' | 'create-spyne'
  * @returns {Promise<Object>} structured result
  */
 export async function createApp(args = {}) {
@@ -312,7 +313,8 @@ export async function createApp(args = {}) {
 
   if (sitePrompt) {
     generated = await fetchGeneratedApp(
-        {sitePrompt, targetDir, onProgress, material, carbon, bootstrap});
+        {sitePrompt, targetDir, onProgress, material, carbon, bootstrap,
+          via: args.via ?? viaFromEnv()});
     if (!generated.ok) return generated;
   } else {
     onProgress({step: 'clone', status: 'start', message: 'Cloning template...'});
