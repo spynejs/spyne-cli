@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.3 (2026-12-21)
+
+### Changed
+
+- README: the Kiro configuration file's test in Kiro 1.7.61, of 2026-12-21, is recorded. No change to the CLI or the server.
+
 ## 0.12.2 (2026-12-20)
 
 ### Changed
