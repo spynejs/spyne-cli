@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.7 (2026-12-21)
+
+### Added
+
+- `create-app .` creates the application in the current directory. The directory must be empty; a `.git` folder may be present. The application is named after the directory.
+
 ## 0.12.6 (2026-12-21)
 
 ### Changed
