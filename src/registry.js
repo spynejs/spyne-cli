@@ -50,7 +50,7 @@ export const commands = [
         type: 'string',
         positional: 0,
         required: true,
-        description: 'Directory name for the new application.',
+        description: 'Directory name for the new application, or . for the current directory if it is empty.',
       },
       template: {
         type: 'string',

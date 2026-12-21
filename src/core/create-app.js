@@ -194,11 +194,34 @@ export const detectSpyneProject = (startDir = process.cwd()) => {
   }
 };
 
+// What a folder may already hold and still count as empty for `create-app .`:
+// a git repository of the user's own, and the file macOS leaves in folders.
+const IGNORED_IN_EMPTY_DIR = new Set(['.git', '.DS_Store']);
+
+/**
+ * Whether the app name asks for the working directory itself (`.` or `./`),
+ * not a new directory inside it.
+ */
+export const isCurrentDirName = (appName) =>
+  path.normalize(String(appName).trim() || 'x').replace(/[\\/]+$/, '') === '.';
+
+/** Entries in a directory that stop an app from being created in it. */
+export const blockingEntries = (dir) =>
+  fs.readdirSync(dir).filter((entry) => !IGNORED_IN_EMPTY_DIR.has(entry));
+
+// Move everything a staging directory holds up into its parent, then remove it.
+const moveContentsUp = (stagingDir, targetDir) => {
+  for (const entry of fs.readdirSync(stagingDir)) {
+    fs.renameSync(path.join(stagingDir, entry), path.join(targetDir, entry));
+  }
+  fs.rmdirSync(stagingDir);
+};
+
 /**
  * Create a new SpyneJS application.
  *
  * @param {Object} args
- * @param {string} args.appName
+ * @param {string} args.appName a new directory's name, or `.` for the working directory, which must be empty
  * @param {string} [args.template] 'starter' | 'shell'
  * @param {boolean} [args.material] shell template in Material Design (default false)
  * @param {boolean} [args.carbon] shell template in the Carbon-based design (default false)
@@ -236,9 +259,27 @@ export async function createApp(args = {}) {
     };
   }
 
-  const targetDir = path.resolve(args.cwd ?? process.cwd(), appName);
+  const baseDir = path.resolve(args.cwd ?? process.cwd());
+  // `.` makes the app in the working directory itself, named after it.
+  const inPlace = isCurrentDirName(appName);
+  const targetDir = inPlace ? baseDir : path.resolve(baseDir, appName);
+  const projectName = inPlace ? path.basename(targetDir) : appName;
 
-  if (fs.existsSync(targetDir)) {
+  if (inPlace) {
+    const blocking = fs.existsSync(targetDir) ? blockingEntries(targetDir) : [];
+    if (blocking.length) {
+      return {
+        ok: false,
+        error: {
+          code: 'DIRECTORY_NOT_EMPTY',
+          message: `${targetDir} is not empty (${blocking.slice(0, 3).join(', ')}` +
+              `${blocking.length > 3 ? ', ...' : ''}). ` +
+              'Empty it, or give a name to create the app in a new directory.',
+        },
+        path: targetDir,
+      };
+    }
+  } else if (fs.existsSync(targetDir)) {
     return {
       ok: false,
       error: {
@@ -318,12 +359,20 @@ export async function createApp(args = {}) {
     if (!generated.ok) return generated;
   } else {
     onProgress({step: 'clone', status: 'start', message: 'Cloning template...'});
+    // git clones only into a directory that does not exist or is wholly empty,
+    // and the working directory may hold a .git of the user's own. So an
+    // in-place app is cloned into a staging directory inside it and moved up.
+    const cloneDir = inPlace
+        ? path.join(targetDir, `.spyne-cli-staging-${process.pid}`)
+        : targetDir;
     try {
-      await simpleGit().clone(repo, targetDir,
+      if (inPlace) fs.mkdirSync(targetDir, {recursive: true});
+      await simpleGit().clone(repo, cloneDir,
           ['--branch=main', '--single-branch', '--depth=1']);
       onProgress({step: 'clone', status: 'success', message: 'Template cloned.'});
     } catch (err) {
       onProgress({step: 'clone', status: 'fail', message: 'Clone failed.'});
+      if (inPlace) fs.rmSync(cloneDir, {recursive: true, force: true});
       return {
         ok: false,
         error: {
@@ -334,10 +383,11 @@ export async function createApp(args = {}) {
     }
 
     // No .git leakage from the template repo.
-    fs.rmSync(path.join(targetDir, '.git'), {recursive: true, force: true});
+    fs.rmSync(path.join(cloneDir, '.git'), {recursive: true, force: true});
+    if (inPlace) moveContentsUp(cloneDir, targetDir);
   }
 
-  applyProjectIdentity(targetDir, appName, {generated: Boolean(generated)});
+  applyProjectIdentity(targetDir, projectName, {generated: Boolean(generated)});
 
   let gitInitialized = false;
   if (initGit) {
@@ -370,7 +420,7 @@ export async function createApp(args = {}) {
 
   return {
     ok: true,
-    appName,
+    appName: projectName,
     path: targetDir,
     template: templateKey,
     ...(material ? {design: 'material'} : {}),
@@ -386,7 +436,7 @@ export async function createApp(args = {}) {
     gitInitialized,
     dependenciesInstalled,
     nextSteps: [
-      `cd ${appName}`,
+      ...(inPlace ? [] : [`cd ${appName}`]),
       ...(dependenciesInstalled ? [] : ['npm install']),
       'npm start',
       ...(generated ? ['see GETTING-STARTED.md for the CMS + AI editing'] : []),

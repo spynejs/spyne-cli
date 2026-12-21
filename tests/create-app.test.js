@@ -2,11 +2,13 @@ import {expect} from 'chai';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import {execFileSync} from 'child_process';
 
 import {
   applyProjectIdentity,
   createApp,
   detectSpyneProject,
+  isCurrentDirName,
   BOOTSTRAP,
   CARBON,
   MATERIAL,
@@ -294,6 +296,132 @@ describe('createApp guards', () => {
 
     expect(result.ok).to.be.false;
     expect(result.error.code).to.equal('DIRECTORY_EXISTS');
+  });
+
+});
+
+describe('create-app in the current directory', () => {
+  const made = [];
+  let savedRepo;
+
+  // A local git repository with a main branch, standing in for a template.
+  const makeTemplateRepo = () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spyne-tmpl-repo-'));
+    made.push(dir);
+    fs.mkdirSync(path.join(dir, 'src'));
+    fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(
+        {name: 'template', version: '9.9.9', repository: 'x'}));
+    fs.writeFileSync(path.join(dir, 'src', 'index.tmpl.html'),
+        '<title>Template</title>');
+    fs.writeFileSync(path.join(dir, '.gitignore'), 'node_modules\n');
+    const git = (...a) => execFileSync('git', a, {cwd: dir, stdio: 'ignore'});
+    git('init', '--quiet', '--initial-branch=main');
+    git('add', '-A');
+    git('-c', 'user.name=t', '-c', 'user.email=t@example.com',
+        'commit', '--quiet', '-m', 'template');
+    return dir;
+  };
+
+  const makeDir = (name) => {
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'spyne-inplace-'));
+    made.push(parent);
+    const dir = path.join(parent, name);
+    fs.mkdirSync(dir);
+    return dir;
+  };
+
+  beforeEach(() => {
+    savedRepo = process.env.SPYNE_CLI_STARTER_REPO;
+    process.env.SPYNE_CLI_STARTER_REPO = makeTemplateRepo();
+  });
+
+  afterEach(() => {
+    if (savedRepo === undefined) delete process.env.SPYNE_CLI_STARTER_REPO;
+    else process.env.SPYNE_CLI_STARTER_REPO = savedRepo;
+    for (const dir of made.splice(0)) {
+      fs.rmSync(dir, {recursive: true, force: true});
+    }
+  });
+
+  it('should read . and ./ as the current directory, and nothing else', () => {
+    expect(isCurrentDirName('.')).to.be.true;
+    expect(isCurrentDirName('./')).to.be.true;
+    expect(isCurrentDirName('my-app')).to.be.false;
+    expect(isCurrentDirName('..')).to.be.false;
+    expect(isCurrentDirName('./my-app')).to.be.false;
+  });
+
+  it('should create the app in an empty current directory, named after it', async () => {
+    const dir = makeDir('Corner Bakery');
+
+    const result = await createApp({appName: '.', cwd: dir,
+      template: 'starter', install: false, git: false});
+
+    expect(result.ok, JSON.stringify(result.error)).to.be.true;
+    expect(result.path).to.equal(dir);
+    expect(result.appName).to.equal('Corner Bakery');
+    expect(result.nextSteps).to.deep.equal(['npm install', 'npm start']);
+    const pkg = JSON.parse(
+        fs.readFileSync(path.join(dir, 'package.json'), 'utf-8'));
+    expect(pkg.name).to.equal('corner-bakery');
+    expect(pkg.version).to.equal('0.1.0');
+    expect(fs.readFileSync(path.join(dir, 'src', 'index.tmpl.html'), 'utf-8')).
+        to.equal('<title>Corner Bakery</title>');
+    expect(fs.existsSync(path.join(dir, '.gitignore'))).to.be.true;
+    // neither the template's repository nor the staging directory is left
+    expect(fs.existsSync(path.join(dir, '.git'))).to.be.false;
+    expect(fs.readdirSync(dir).filter((e) => e.startsWith('.spyne-cli'))).
+        to.deep.equal([]);
+  });
+
+  it('should keep a git repository the directory already has', async () => {
+    const dir = makeDir('with-git');
+    execFileSync('git', ['init', '--quiet'], {cwd: dir, stdio: 'ignore'});
+    fs.writeFileSync(path.join(dir, '.git', 'mine'), 'kept');
+
+    const result = await createApp({appName: '.', cwd: dir,
+      template: 'starter', install: false, git: false});
+
+    expect(result.ok, JSON.stringify(result.error)).to.be.true;
+    expect(fs.readFileSync(path.join(dir, '.git', 'mine'), 'utf-8')).
+        to.equal('kept');
+    expect(fs.existsSync(path.join(dir, 'package.json'))).to.be.true;
+  });
+
+  it('should refuse a current directory that holds files, and change nothing', async () => {
+    const dir = makeDir('busy');
+    fs.writeFileSync(path.join(dir, 'notes.txt'), 'mine');
+
+    const result = await createApp({appName: '.', cwd: dir,
+      template: 'starter', install: false, git: false});
+
+    expect(result.ok).to.be.false;
+    expect(result.error.code).to.equal('DIRECTORY_NOT_EMPTY');
+    expect(result.error.message).to.include('notes.txt');
+    expect(fs.readdirSync(dir)).to.deep.equal(['notes.txt']);
+  });
+
+  it('should leave the directory as it was when the clone fails', async () => {
+    const dir = makeDir('no-template');
+    process.env.SPYNE_CLI_STARTER_REPO = path.join(dir, '..', 'missing-repo');
+
+    const result = await createApp({appName: '.', cwd: dir,
+      template: 'starter', install: false, git: false});
+
+    expect(result.ok).to.be.false;
+    expect(result.error.code).to.equal('CLONE_FAILED');
+    expect(fs.readdirSync(dir)).to.deep.equal([]);
+  });
+
+  it('should still say cd for an app made in a new directory', async () => {
+    const dir = makeDir('parent');
+
+    const result = await createApp({appName: 'child', cwd: dir,
+      template: 'starter', install: false, git: false});
+
+    expect(result.ok, JSON.stringify(result.error)).to.be.true;
+    expect(result.path).to.equal(path.join(dir, 'child'));
+    expect(result.nextSteps[0]).to.equal('cd child');
   });
 
 });

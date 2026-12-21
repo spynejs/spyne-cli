@@ -54,6 +54,10 @@ directory, then writes the file into your project.
 npx spyne-cli create-app my-app
 ```
 
+To create the application in the current directory, give `.` as the name:
+`npx spyne-cli create-app .`. The directory must be empty; a `.git` folder
+may be present. The application is named after the directory.
+
 Prompts for a template when one is not supplied. To choose one directly:
 
 ```bash
