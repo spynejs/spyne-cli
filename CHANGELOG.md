@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.2 (2026-12-20)
+
+### Changed
+
+- README: `npm create spyne my-app` runs `create-app`, and the Kiro power's test of 2026-12-20 is recorded. No change to the CLI or the server.
+
 ## 0.12.1 (2026-12-20)
 
 ### Fixed
