@@ -237,6 +237,12 @@ tool of the server; the Kiro version was not recorded. In Kiro 1.7.61, on
 listed its seven tools; the folder had to be trusted and MCP enabled first.
 Not tested with any other agent.
 
+The server is listed in two directories: the MCP Registry, as
+`io.github.spynejs/spyne-cli`, and Glama, where its tools can be read before
+installing:
+
+[![spynejs/spyne-cli MCP server](https://glama.ai/mcp/servers/spynejs/spyne-cli/badges/score.svg)](https://glama.ai/mcp/servers/spynejs/spyne-cli)
+
 ### Programmatic use
 
 The command registry is exported as data, so tooling can enumerate every
