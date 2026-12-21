@@ -223,8 +223,10 @@ https://github.com/spynejs/skills.
 
 Tested with Claude Code 2.1.353 on 2026-12-19. In Kiro, on 2026-12-20, the
 power at https://github.com/spynejs/skills was installed and a chat called a
-tool of the server; the Kiro version was not recorded. Not tested with any
-other agent.
+tool of the server; the Kiro version was not recorded. In Kiro 1.7.61, on
+2026-12-21, the Kiro file of that repository connected the server and Kiro
+listed its seven tools; the folder had to be trusted and MCP enabled first.
+Not tested with any other agent.
 
 ### Programmatic use
 
