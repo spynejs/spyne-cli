@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.6 (2026-12-21)
+
+### Changed
+
+- The package description, the MCP Registry description and the README's
+  opening say what `spyne-cli` does. `package.json` gains keywords. No change
+  to the CLI or the server.
+
 ## 0.12.5 (2026-12-21)
 
 ### Changed

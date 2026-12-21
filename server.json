@@ -3,7 +3,7 @@
   "name": "io.github.spynejs/spyne-cli",
   "title": "SpyneJS",
   "description": "Create a SpyneJS frontend app, read its grammar and API reference, run lint, tests and build.",
-  "version": "0.12.5",
+  "version": "0.12.6",
   "websiteUrl": "https://spynejs.com",
   "repository": {
     "url": "https://github.com/spynejs/spyne-cli",
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "spyne-cli",
-      "version": "0.12.5",
+      "version": "0.12.6",
       "transport": {
         "type": "stdio"
       },
