@@ -238,8 +238,7 @@ listed its seven tools; the folder had to be trusted and MCP enabled first.
 Not tested with any other agent.
 
 The server is listed in two directories: the MCP Registry, as
-`io.github.spynejs/spyne-cli`, and Glama, where its tools can be read before
-installing:
+`io.github.spynejs/spyne-cli`, and Glama:
 
 [![spynejs/spyne-cli MCP server](https://glama.ai/mcp/servers/spynejs/spyne-cli/badges/score.svg)](https://glama.ai/mcp/servers/spynejs/spyne-cli)
 
