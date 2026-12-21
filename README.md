@@ -1,7 +1,7 @@
 
-# Spyne CLI
+# spyne-cli
 
-`spyne-cli` is a command-line utility designed to streamline the process of generating and managing applications built using the [SpyneJS](https://github.com/spynejs/spynejs) framework. It simplifies the creation of `ViewStream`, `DomElement`, `Channel`, and `SpyneTrait` classes, making it easier to build scalable and modular single-page applications.
+`spyne-cli` creates SpyneJS applications and runs the SpyneJS MCP server, so a coding agent can create an application, read the grammar and API reference, and run a project's lint, tests and build. SpyneJS is a frontend application framework that keeps generated code understandable as agents continue to change it.
 
 ## Features
 

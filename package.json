@@ -11,7 +11,8 @@
       "serialize-javascript": "^7.0.5"
     }
   },
-  "description": "Generates spyne objects and saves them to standard spyne.",
+  "description": "Creates SpyneJS frontend applications and runs the framework's MCP server for coding agents.",
+  "keywords": ["spynejs", "cli", "mcp", "mcp-server", "model-context-protocol", "frontend", "framework", "scaffold"],
   "main": "src/registry.js",
   "engines": {
     "node": ">=22.15.0"
