@@ -369,17 +369,22 @@ export const listComponents = ({designSystem} = {}) => {
 const APP_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
 
 /**
- * Make a new application in a directory of its own under the root. It is
+ * Make a new application in a directory of its own under the root, or, when
+ * the name is `.`, in the root itself, which must be empty. It is
  * `spyne-cli create-app`: without a site description it copies the template;
  * with one it asks the generator, once.
  */
 export const createApp = async ({
   root, appName, template, designSystem, prompt, install, git,
 } = {}) => {
-  if (!APP_NAME.test(String(appName ?? '')) || String(appName).includes('..')) {
+  // `.` alone is the root itself; every other name is one new directory.
+  const inRoot = appName === '.';
+  if (!inRoot && (!APP_NAME.test(String(appName ?? '')) ||
+      String(appName).includes('..'))) {
     throw new ToolError(
         `"${appName}" cannot be an app's directory. Use letters, digits, ` +
-        'dots, dashes and underscores, starting with a letter or a digit.');
+        'dots, dashes and underscores, starting with a letter or a digit, ' +
+        'or "." for the root itself.');
   }
   const design = designSystem ?? 'default';
   if (!DESIGNS.some(({id}) => id === design)) {
@@ -411,7 +416,7 @@ export const createApp = async ({
   return {
     ...rest,
     path: appPath,
-    project: path.relative(root, appPath),
+    project: path.relative(root, appPath) || '.',
   };
 };
 

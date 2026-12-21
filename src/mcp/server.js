@@ -148,7 +148,8 @@ export const toolDefinitions = [
         'Creates a new SpyneJS application in a directory of its own ' +
         'inside the root, as "spyne-cli create-app" does: it copies a ' +
         'template, makes a git repository and installs dependencies, ' +
-        'which takes a minute or more. Returns the new directory as ' +
+        'which takes a minute or more. With the name ".", it creates the ' +
+        'application in the root itself, which must be empty. Returns the new directory as ' +
         '"project", to give to the other tools. Give "prompt" only when ' +
         'the user has asked for a site to be generated from a ' +
         'description: that sends the description to the SpyneJS ' +
@@ -158,7 +159,7 @@ export const toolDefinitions = [
     inputSchema: z.object({
       appName: z.string().min(1).max(100).describe(
           'The new directory\'s name: letters, digits, dots, dashes and ' +
-          'underscores.'),
+          'underscores. Or "." for the root itself, if it is empty.'),
       template: z.enum(['shell', 'starter']).optional().describe(
           '"shell" (the default) has pages, navigation and components. ' +
           '"starter" is an index.js and one view.'),

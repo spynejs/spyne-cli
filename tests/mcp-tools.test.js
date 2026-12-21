@@ -293,9 +293,37 @@ describe('mcp tools', () => {
       expect(error.message).to.match(/^DIRECTORY_EXISTS: /);
     });
 
+    it('makes the app in the root itself for the name "."', async () => {
+      const emptyRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'Dot Root-'));
+      try {
+        const result = await createApp(
+            {root: emptyRoot, appName: '.', install: false, git: false});
+        expect(result.ok).to.equal(true);
+        expect(result.project).to.equal('.');
+        expect(result.path).to.equal(emptyRoot);
+        expect(fs.existsSync(path.join(emptyRoot, 'package.json'))).
+            to.equal(true);
+        expect(result.nextSteps).to.not.include('cd .');
+      } finally {
+        fs.rmSync(emptyRoot, {recursive: true, force: true});
+      }
+    });
+
+    it('returns the CLI\'s error when the root for "." holds files', async () => {
+      let error;
+      try {
+        await createApp({root: base, appName: '.', install: false, git: false});
+      } catch (err) {
+        error = err;
+      }
+      expect(error).to.be.instanceOf(ToolError);
+      expect(error.message).to.match(/^DIRECTORY_NOT_EMPTY: /);
+      expect(fs.readdirSync(base)).to.deep.equal(['my-app']);
+    });
+
     it('refuses a name that is a path', async () => {
       for (const bad of ['../out', 'a/b', '/abs', '.hidden', '-flag', 'a..b',
-        '', 'with space']) {
+        '', 'with space', './', '..', './x']) {
         let error;
         try {
           await createApp({root: base, appName: bad, install: false});
