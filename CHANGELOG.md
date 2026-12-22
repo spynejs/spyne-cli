@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.12.8 (2026-12-22)
+
+### Added
+
+- The MCP server tells an agent what it is for when the agent connects: it
+  creates SpyneJS sites and apps, in Material Design 3, Bootstrap or the
+  Carbon-based design, and is not for a request that names another
+  application framework. Agents read this before any tool's description.
+- The MCP `create_app` tool takes `.` as the name, to create the application
+  in the root itself.
+
+### Changed
+
+- `create-app .` keeps a settings folder an agent tool or editor left in the
+  directory (`.kiro`, `.claude`, `.codex`, `.cursor`, `.vscode`, `.idea`),
+  as it keeps `.git`.
+
 ## 0.12.7 (2026-12-21)
 
 ### Added
