@@ -189,6 +189,23 @@ const asError = (message) => ({
 });
 
 /**
+ * What the server tells an agent about itself when it connects. Agents see this
+ * before any tool's description, so it is what decides whether a request for a
+ * new site reaches create_app. With --read-only there is no create_app to name.
+ */
+export const serverInstructions = ({readOnly = false} = {}) => [
+  readOnly ?
+    'This server works on websites and web applications made with SpyneJS.' :
+    'This server creates websites and web applications with SpyneJS and works on them.',
+  'SpyneJS is a complete frontend application framework that works with several design systems and component libraries, including Material Design 3, Bootstrap and a Carbon-based design.',
+  ...(readOnly ? [] : [
+    'When the user asks for a new site or app, including one in Material or Bootstrap, create it with create_app, unless the user named another application framework, such as React, Vue or Angular.',
+    'In that case do not call create_app, and tell the user that this server makes SpyneJS applications only.',
+  ]),
+  'In a SpyneJS application, call get_grammar before changing code and run_checks after.',
+].join(' ');
+
+/**
  * Build the server.
  *
  * @param {Object} [options]
@@ -197,7 +214,8 @@ const asError = (message) => ({
  */
 export const createServer = ({root, readOnly = false} = {}) => {
   const context = {root: resolveRoot(root)};
-  const server = new McpServer({name: 'spyne-cli', version});
+  const server = new McpServer({name: 'spyne-cli', version},
+      {instructions: serverInstructions({readOnly})});
 
   toolDefinitions.
       filter((tool) => !(readOnly && tool.changesProject)).

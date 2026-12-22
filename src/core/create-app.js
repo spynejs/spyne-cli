@@ -195,8 +195,11 @@ export const detectSpyneProject = (startDir = process.cwd()) => {
 };
 
 // What a folder may already hold and still count as empty for `create-app .`:
-// a git repository of the user's own, and the file macOS leaves in folders.
-const IGNORED_IN_EMPTY_DIR = new Set(['.git', '.DS_Store']);
+// a git repository of the user's own, the file macOS leaves in folders, and the
+// settings folders that agent tools and editors keep in a workspace. No
+// template ships any of these, so nothing of the user's is overwritten.
+const IGNORED_IN_EMPTY_DIR = new Set(['.git', '.DS_Store',
+  '.kiro', '.claude', '.codex', '.cursor', '.vscode', '.idea']);
 
 /**
  * Whether the app name asks for the working directory itself (`.` or `./`),

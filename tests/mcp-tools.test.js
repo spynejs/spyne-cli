@@ -18,7 +18,8 @@ import {
   searchDocs,
   ToolError,
 } from '../src/mcp/tools.js';
-import {createServer, toolDefinitions} from '../src/mcp/server.js';
+import {createServer, serverInstructions, toolDefinitions} from
+  '../src/mcp/server.js';
 import {parseMcpArgs} from '../src/mcp/cli.js';
 
 describe('mcp tools', () => {
@@ -501,6 +502,29 @@ describe('mcp tools', () => {
     it('is built with and without --read-only', () => {
       expect(createServer({root})).to.be.an('object');
       expect(createServer({root, readOnly: true})).to.be.an('object');
+    });
+
+    it('tells an agent to start a new site with create_app, and when not to', () => {
+      const text = serverInstructions();
+      expect(text).to.include('create it with create_app');
+      expect(text).to.include('Material Design 3, Bootstrap');
+      expect(text).to.include('SpyneJS applications only');
+      expect(text).to.include('get_grammar before changing code and run_checks after');
+      // every tool it names is one the server has
+      const names = toolDefinitions.map((t) => t.name);
+      for (const tool of text.match(/\b[a-z]+_[a-z_]+\b/g)) {
+        expect(names, tool).to.include(tool);
+      }
+    });
+
+    it('names no tool that --read-only leaves out', () => {
+      const text = serverInstructions({readOnly: true});
+      const kept = toolDefinitions.filter((t) => !t.changesProject).
+          map((t) => t.name);
+      for (const tool of text.match(/\b[a-z]+_[a-z_]+\b/g)) {
+        expect(kept, tool).to.include(tool);
+      }
+      expect(text).to.not.include('create_app');
     });
 
     it('is not built on a root that does not exist', () => {

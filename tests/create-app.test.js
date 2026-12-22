@@ -388,6 +388,25 @@ describe('create-app in the current directory', () => {
     expect(fs.existsSync(path.join(dir, 'package.json'))).to.be.true;
   });
 
+  it('should keep an agent tool\'s settings folder the directory already has', async () => {
+    const dir = makeDir('with-agent-settings');
+    for (const name of ['.kiro', '.claude', '.codex', '.cursor', '.vscode', '.idea']) {
+      fs.mkdirSync(path.join(dir, name));
+      fs.writeFileSync(path.join(dir, name, 'mine'), 'kept');
+    }
+
+    const result = await createApp({appName: '.', cwd: dir,
+      template: 'starter', install: false, git: false});
+
+    expect(result.ok, JSON.stringify(result.error)).to.be.true;
+    expect(result.path).to.equal(dir);
+    expect(fs.readFileSync(path.join(dir, '.kiro', 'mine'), 'utf-8')).
+        to.equal('kept');
+    expect(fs.readFileSync(path.join(dir, '.vscode', 'mine'), 'utf-8')).
+        to.equal('kept');
+    expect(fs.existsSync(path.join(dir, 'package.json'))).to.be.true;
+  });
+
   it('should refuse a current directory that holds files, and change nothing', async () => {
     const dir = makeDir('busy');
     fs.writeFileSync(path.join(dir, 'notes.txt'), 'mine');
