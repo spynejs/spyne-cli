@@ -125,16 +125,19 @@ export const toolDefinitions = [
     description:
         'Runs a SpyneJS project\'s own checks and returns, for each, ' +
         'whether it passed and what it printed. The checks are npm scripts ' +
-        'of the project: "grammar" confirms the installed Grammar and the ' +
-        'project\'s agent files agree, "lint" runs ESLint, "build" makes ' +
-        'the production build, and "static" draws every route to a file ' +
-        'and lists the routes it could not complete. "static" is skipped ' +
-        'in a project that has not set site.url. None of them checks code ' +
-        'against the Grammar\'s rules. The build writes the project\'s ' +
-        'dist folder. Run it after changing a project.',
+        'of the project: "grammar" confirms the installed Grammar\'s ' +
+        'version and the project\'s agent files agree, "conformance" ' +
+        'reads the project\'s code against the rules of the Grammar that ' +
+        'a script can decide and names each departure with its file, its ' +
+        'line and the card to read, "lint" runs ESLint, "build" makes the ' +
+        'production build, and "static" draws every route to a file and ' +
+        'lists the routes it could not complete. "static" is skipped in ' +
+        'a project that has not set site.url, and "conformance" in a ' +
+        'project made before it had that script. The build writes the ' +
+        'project\'s dist folder. Run it after changing a project.',
     inputSchema: z.object({
       project,
-      checks: z.array(z.enum(CHECKS.map(({id}) => id))).max(4).optional().
+      checks: z.array(z.enum(CHECKS.map(({id}) => id))).max(CHECKS.length).optional().
           describe('Which checks to run. Leave out to run all of them.'),
     }),
     run: ({project: p, checks}, {root}) =>

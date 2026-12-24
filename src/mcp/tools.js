@@ -428,6 +428,7 @@ const STEP_TIMEOUT_MS = 5 * 60 * 1000;
 /** The checks, in the order they run, each by the npm script it is. */
 export const CHECKS = [
   {id: 'grammar', script: 'test:grammar'},
+  {id: 'conformance', script: 'test:conformance'},
   {id: 'lint', script: 'lint'},
   {id: 'build', script: 'build'},
   {id: 'static', script: 'build:static'},

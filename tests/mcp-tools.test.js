@@ -385,6 +385,7 @@ describe('mcp tools', () => {
         async () => {
           project('ok', {
             'test:grammar': script(0, 'grammar fine'),
+            'test:conformance': script(0, 'rules hold'),
             'lint': script(0, 'lint fine'),
             'build': script(0, 'built'),
             'build:static': script(1, 'must not run'),
@@ -393,10 +394,26 @@ describe('mcp tools', () => {
           expect(result.project).to.equal('ok');
           expect(result.passed).to.equal(true);
           expect(result.checks.map((c) => `${c.check}:${c.status}`)).
-              to.deep.equal(['grammar:passed', 'lint:passed', 'build:passed',
-                'static:skipped']);
+              to.deep.equal(['grammar:passed', 'conformance:passed',
+                'lint:passed', 'build:passed', 'static:skipped']);
           expect(result.checks[0].output).to.equal('grammar fine');
-          expect(result.checks[3].reason).to.match(/site\.url is not set/);
+          expect(result.checks[1].output).to.equal('rules hold');
+          expect(result.checks[4].reason).to.match(/site\.url is not set/);
+        }).timeout(30000);
+
+    it('skips the conformance check in a project made before it',
+        async () => {
+          project('older', {
+            'test:grammar': script(0, 'grammar fine'),
+            'lint': script(0, 'lint fine'),
+          }, {});
+          const result = await runChecks(
+              {root: base, project: 'older', checks: ['grammar', 'conformance', 'lint']});
+          expect(result.passed).to.equal(true);
+          expect(result.checks.map((c) => `${c.check}:${c.status}`)).
+              to.deep.equal(['grammar:passed', 'conformance:skipped',
+                'lint:passed']);
+          expect(result.checks[1].reason).to.match(/no "test:conformance" script/);
         }).timeout(30000);
 
     it('reports a failing check with what it printed', async () => {

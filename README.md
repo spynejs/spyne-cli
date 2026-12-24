@@ -213,7 +213,7 @@ npx -y spyne-cli mcp
 | `find_examples` | Searches the Grammar's cards and records for a task or a term. |
 | `list_design_systems` | Lists the design systems `create-app` can make an application in. |
 | `list_components` | Lists the components of one design system. |
-| `run_checks` | Runs a project's own npm scripts: `test:grammar`, `lint`, `build` and `build:static`. |
+| `run_checks` | Runs a project's own npm scripts: `test:grammar`, `test:conformance`, `lint`, `build` and `build:static`. |
 | `create_app` | Creates an application, as `create-app` does. |
 
 Options:
