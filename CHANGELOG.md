@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.13.0 (2026-12-24)
+
+### Added
+
+- The MCP `run_checks` tool runs a project's conformance check: a fifth
+  check, "conformance" (the project's `test:conformance` script), after
+  "grammar". It reads the project's own code against the rules of the
+  SpyneJS Grammar a script can decide (`spynejs-grammar check`, carried by
+  `@spynejs/grammar` since 0.5.0, round v50-r13). It is skipped, with the
+  reason, in a project made before the check. The tool's description no
+  longer says that nothing checks code against the Grammar.
+
 ## 0.12.8 (2026-12-22)
 
 ### Added
